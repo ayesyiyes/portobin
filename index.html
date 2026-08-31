@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Aysel — Portfolio</title>
+<meta name="description" content="Portfolio Aysel, siswi SMK Telkom Sidoarjo jurusan SIJA yang tertarik pada web development, UI/UX, dan teknologi.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Quicksand:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- decorative sparkles that float across the whole page -->
+<div class="bg-decor" aria-hidden="true">
+  <span class="deco deco--heart d1">♡</span>
+  <span class="deco deco--star d2">✦</span>
+  <span class="deco deco--sparkle d3">✧</span>
+  <span class="deco deco--heart d4">♡</span>
+  <span class="deco deco--star d5">✦</span>
+</div>
+
+<!-- ===== NAVBAR ===== -->
+<header class="navbar" id="navbar">
+  <div class="navbar__inner">
+    <a href="#home" class="navbar__brand">Aysel<span class="dot">.</span></a>
+
+    <nav class="navbar__links" id="navLinks">
+      <a href="#home" class="nav-link">Home</a>
+      <a href="#about" class="nav-link">About</a>
+      <a href="#skills" class="nav-link">Skills</a>
+      <a href="#projects" class="nav-link">Projects</a>
+      <a href="#journey" class="nav-link">Journey</a>
+      <a href="#contact" class="nav-link nav-link--cta">Contact</a>
+    </nav>
+
+    <button class="navbar__toggle" id="navToggle" aria-label="Buka menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+
+<main>
+
+  <!-- ===== HERO ===== -->
+  <section class="hero" id="home">
+    <div class="hero__inner">
+      <div class="hero__text reveal">
+        <p class="hero__eyebrow">SIJA Student <span class="sep">•</span> Web Developer <span class="sep">•</span> Creative Learner</p>
+        <h1 class="hero__title">Hi! I'm Aysel <span class="heart">♡</span></h1>
+        <p class="hero__desc">
+          Seorang siswi SMK yang suka ngulik teknologi, membuat website, dan
+          mengubah ide menjadi sesuatu yang bisa digunakan.
+        </p>
+        <div class="hero__actions">
+          <a href="#projects" class="btn btn--primary">View My Projects</a>
+          <a href="#contact" class="btn btn--ghost">Let's Connect</a>
+        </div>
+      </div>
+
+      <div class="hero__visual reveal">
+        <div class="avatar-card">
+          <div class="avatar-card__glow"></div>
+          <svg class="avatar-card__avatar" viewBox="0 0 220 220" aria-hidden="true">
+            <circle cx="110" cy="110" r="105" fill="url(#bgGrad)"/>
+            <circle cx="110" cy="128" r="58" fill="#3A2531"/>
+            <ellipse cx="110" cy="118" rx="46" ry="48" fill="#FFE1CC"/>
+            <path d="M64 108 C64 60, 156 60, 156 108 C156 88, 140 78, 110 78 C80 78, 64 88, 64 108Z" fill="#3A2531"/>
+            <circle cx="90" cy="122" r="5" fill="#3A2531"/>
+            <circle cx="130" cy="122" r="5" fill="#3A2531"/>
+            <path d="M96 140 Q110 150 124 140" stroke="#3A2531" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+            <ellipse cx="78" cy="132" rx="8" ry="5" fill="#FF9FB8" opacity="0.7"/>
+            <ellipse cx="142" cy="132" rx="8" ry="5" fill="#FF9FB8" opacity="0.7"/>
+            <circle cx="45" cy="45" r="4" fill="#fff" opacity="0.9"/>
+            <circle cx="185" cy="60" r="3" fill="#fff" opacity="0.8"/>
+            <circle cx="175" cy="175" r="4" fill="#fff" opacity="0.9"/>
+            <defs>
+              <linearGradient id="bgGrad" x1="0" y1="0" x2="220" y2="220">
+                <stop offset="0%" stop-color="#FFC1D9"/>
+                <stop offset="100%" stop-color="#E8A6E0"/>
+              </linearGradient>
+            </defs>
+          </svg>
+          <span class="avatar-card__badge">✧ always learning</span>
+        </div>
+      </div>
+    </div>
+    <div class="hero__scroll-hint">scroll down ↓</div>
+  </section>
+
+  <!-- ===== ABOUT ===== -->
+  <section class="section" id="about">
+    <div class="section__inner">
+      <p class="section__label">Get to know me</p>
+      <h2 class="section__title">A Little About Me <span class="heart">♡</span></h2>
+      <p class="section__text">
+        Aku Aysel, siswi SMK Telkom Sidoarjo jurusan SIJA (Sistem Informasi,
+        Jaringan, dan Aplikasi). Aku tertarik dengan dunia pengembangan
+        website dan teknologi secara umum — mulai dari merancang tampilan
+        yang enak dilihat sampai membuat sistem yang benar-benar jalan.
+        Sejauh ini aku pernah belajar dan menggunakan HTML, CSS, JavaScript,
+        PHP, Laravel, MySQL, React, Tailwind CSS, dan beberapa teknologi
+        lainnya.
+      </p>
+
+      <div class="info-grid">
+        <div class="info-card reveal">
+          <span class="info-card__icon">🎓</span>
+          <h3>SIJA Student</h3>
+          <p>Sistem Informasi, Jaringan &amp; Aplikasi</p>
+        </div>
+        <div class="info-card reveal">
+          <span class="info-card__icon">💻</span>
+          <h3>Web Development</h3>
+          <p>Membangun website dari front-end sampai back-end</p>
+        </div>
+        <div class="info-card reveal">
+          <span class="info-card__icon">🎨</span>
+          <h3>UI/UX Enthusiast</h3>
+          <p>Suka merancang tampilan yang rapi dan nyaman digunakan</p>
+        </div>
+        <div class="info-card reveal">
+          <span class="info-card__icon">🚀</span>
+          <h3>Always Learning</h3>
+          <p>Terus eksplorasi hal baru di dunia teknologi</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== SKILLS ===== -->
+  <section class="section section--tint" id="skills">
+    <div class="section__inner">
+      <p class="section__label">What I know</p>
+      <h2 class="section__title">My Skills <span class="heart">♡</span></h2>
+
+      <div class="skills-grid">
+        <div class="skill-card reveal">
+          <span class="skill-card__name">HTML</span>
+          <span class="skill-card__level level--inter">Intermediate</span>
+        </div>
+        <div class="skill-card reveal">
+          <span class="skill-card__name">CSS</span>
+          <span class="skill-card__level level--inter">Intermediate</span>
+        </div>
+        <div class="skill-card reveal">
+          <span class="skill-card__name">JavaScript</span>
+          <span class="skill-card__level level--learning">Learning</span>
+        </div>
+        <div class="skill-card reveal">
+          <span class="skill-card__name">PHP</span>
+          <span class="skill-card__level level--learning">Learning</span>
+        </div>
+        <div class="skill-card reveal">
+          <span class="skill-card__name">Laravel</span>
+          <span class="skill-card__level level--exploring">Exploring</span>
+        </div>
+        <div class="skill-card reveal">
+          <span class="skill-card__name">MySQL</span>
+          <span class="skill-card__level level--learning">Learning</span>
+        </div>
+        <div class="skill-card reveal">
+          <span class="skill-card__name">React</span>
+          <span class="skill-card__level level--exploring">Exploring</span>
+        </div>
+        <div class="skill-card reveal">
+          <span class="skill-card__name">Tailwind CSS</span>
+          <span class="skill-card__level level--inter">Intermediate</span>
+        </div>
+        <div class="skill-card reveal">
+          <span class="skill-card__name">Git &amp; GitHub</span>
+          <span class="skill-card__level level--learning">Learning</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== PROJECTS ===== -->
+  <section class="section" id="projects">
+    <div class="section__inner">
+      <p class="section__label">Some of my work</p>
+      <h2 class="section__title">Things I've Built <span class="heart">♡</span></h2>
+
+      <div class="projects-grid">
+
+        <article class="project-card reveal">
+          <div class="project-card__top">
+            <span class="project-card__emoji">🛣️</span>
+          </div>
+          <h3>SiJalan</h3>
+          <p>Platform pelaporan jalan berlubang di Sidoarjo, membantu warga melaporkan kondisi jalan yang rusak.</p>
+          <div class="project-card__tags">
+            <span class="tag">React</span>
+            <span class="tag">Tailwind CSS</span>
+          </div>
+          <!-- TODO: ganti "#" dengan link project asli -->
+          <a href="#" class="project-card__link">View Project →</a>
+        </article>
+
+        <article class="project-card reveal">
+          <div class="project-card__top">
+            <span class="project-card__emoji">🦋</span>
+          </div>
+          <h3>RekaBatik</h3>
+          <p>Konsep platform custom batik dengan teknologi digital dan AI, memudahkan orang mendesain batik mereka sendiri.</p>
+          <div class="project-card__tags">
+            <span class="tag">Web Development</span>
+            <span class="tag">AI Concept</span>
+          </div>
+          <!-- TODO: ganti "#" dengan link project asli -->
+          <a href="#" class="project-card__link">View Project →</a>
+        </article>
+
+        <article class="project-card reveal">
+          <div class="project-card__top">
+            <span class="project-card__emoji">📚</span>
+          </div>
+          <h3>Library Dashboard</h3>
+          <p>Dashboard perpustakaan sederhana dengan sistem login admin dan user serta integrasi spreadsheet.</p>
+          <div class="project-card__tags">
+            <span class="tag">HTML</span>
+            <span class="tag">CSS</span>
+            <span class="tag">JavaScript</span>
+            <span class="tag">Google Sheets</span>
+          </div>
+          <!-- TODO: ganti "#" dengan link project asli -->
+          <a href="#" class="project-card__link">View Project →</a>
+        </article>
+
+        <article class="project-card reveal">
+          <div class="project-card__top">
+            <span class="project-card__emoji">💬</span>
+          </div>
+          <h3>Customer Service Chatbot</h3>
+          <p>Konsep chatbot customer service menggunakan pendekatan RAG untuk menjawab pertanyaan berdasarkan dokumen.</p>
+          <div class="project-card__tags">
+            <span class="tag">Python</span>
+            <span class="tag">FastAPI</span>
+            <span class="tag">RAG</span>
+          </div>
+          <!-- TODO: ganti "#" dengan link project asli -->
+          <a href="#" class="project-card__link">View Project →</a>
+        </article>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== JOURNEY / EXPERIENCE ===== -->
+  <section class="section section--tint" id="journey">
+    <div class="section__inner">
+      <p class="section__label">Where I've been</p>
+      <h2 class="section__title">My Journey <span class="heart">♡</span></h2>
+
+      <div class="timeline">
+        <div class="timeline__item reveal">
+          <div class="timeline__dot"></div>
+          <div class="timeline__content">
+            <h3>Siswi SMK Telkom Sidoarjo</h3>
+            <p>Menempuh pendidikan di jurusan SIJA, belajar tentang sistem informasi, jaringan, dan pengembangan aplikasi.</p>
+          </div>
+        </div>
+        <div class="timeline__item reveal">
+          <div class="timeline__dot"></div>
+          <div class="timeline__content">
+            <h3>Belajar Web Development</h3>
+            <p>Mulai membangun berbagai project pribadi untuk mengasah kemampuan front-end dan back-end.</p>
+          </div>
+        </div>
+        <div class="timeline__item reveal">
+          <div class="timeline__dot"></div>
+          <div class="timeline__content">
+            <h3>Kegiatan Sekolah &amp; Organisasi</h3>
+            <p>Aktif dalam kegiatan sekolah dan organisasi. <em>(detail akan ditambahkan)</em></p>
+          </div>
+        </div>
+        <div class="timeline__item reveal">
+          <div class="timeline__dot"></div>
+          <div class="timeline__content">
+            <h3>Kompetisi &amp; LKS</h3>
+            <p>Mengikuti persiapan/kompetisi seperti LKS untuk mengasah kemampuan teknis. <em>(detail akan ditambahkan)</em></p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== CONTACT ===== -->
+  <section class="section" id="contact">
+    <div class="section__inner section__inner--center">
+      <p class="section__label">Get in touch</p>
+      <h2 class="section__title">Let's Create Something Together <span class="heart">♡</span></h2>
+      <p class="section__text section__text--center">
+        Have an idea, project, or just want to say hi? Let's connect!
+      </p>
+
+      <div class="contact-links">
+        <!-- TODO: ganti "#" dengan link asli -->
+        <a href="#" class="contact-pill">
+          <span class="contact-pill__icon">🐙</span> GitHub
+        </a>
+        <a href="#" class="contact-pill">
+          <span class="contact-pill__icon">📸</span> Instagram
+        </a>
+        <a href="mailto:aysel@example.com" class="contact-pill">
+          <span class="contact-pill__icon">✉️</span> Email
+        </a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<!-- ===== FOOTER ===== -->
+<footer class="footer">
+  <p>Made with <span class="heart">♡</span> by Aysel</p>
+  <p class="footer__year">2026</p>
+</footer>
+
+<script src="script.js"></script>
+</body>
+</html>
