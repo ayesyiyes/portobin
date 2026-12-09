@@ -119,14 +119,7 @@ function PublicPortfolio() {
       </main>
 
       {/* Footer */}
-      <Footer
-        onCopyEmail={() =>
-          copyToClipboard(
-            AYSKA_PROFILE.email,
-            `Email disalin: ${AYSKA_PROFILE.email}`
-          )
-        }
-      />
+      <Footer />
 
       {/* Floating Bottom-Right Avatar Menu */}
       <FloatingAvatarMenu onOpenResume={() => setResumeOpen(true)} />

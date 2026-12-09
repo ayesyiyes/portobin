@@ -1,23 +1,9 @@
-import { useState } from 'react';
 import { AYSKA_PROFILE } from '../data/ayska';
-import iconCopySvg from '../assets/figma/icon-copy.svg';
 import iconLinkedinSvg from '../assets/figma/icon-linkedin.svg';
 import iconPhoneSvg from '../assets/figma/icon-phone.svg';
 import iconMailSvg from '../assets/figma/icon-mail.svg';
 
-interface FooterProps {
-  onCopyEmail: () => void;
-}
-
-export function Footer({ onCopyEmail }: FooterProps) {
-  const [copied, setCopied] = useState(false);
-
-  const handleCopy = () => {
-    onCopyEmail();
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1800);
-  };
-
+export function Footer() {
   return (
     <footer className="relative z-10 w-full border-t border-[#e4e4e7] bg-white px-5 py-12 sm:px-8 sm:py-16">
       <div className="mx-auto flex w-full max-w-[1050px] flex-col items-start justify-between gap-8 sm:flex-row sm:items-center">
