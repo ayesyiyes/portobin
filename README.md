@@ -10,6 +10,7 @@ Dibangun dengan antarmuka interaktif bergaya kanvas desain (kotak seleksi, jalur
 - **Build Tool**: Vite 6
 - **Styling**: Tailwind CSS v4
 - **Animasi**: Framer Motion (`framer-motion`)
+- **Backend & Storage**: Vercel Functions (`/api/*`) + Vercel Blob (`@vercel/blob`)
 - **Tipografi**: `Plus Jakarta Sans`, `Caveat`, `JetBrains Mono` (Google Fonts)
 
 ## Fitur Utama
@@ -20,6 +21,7 @@ Dibangun dengan antarmuka interaktif bergaya kanvas desain (kotak seleksi, jalur
 - **Recent Experience & Timeline**: kartu sorotan interaktif dengan modal detail dan strip timeline horizontal untuk seluruh riwayat pendidikan, sertifikasi, prestasi, serta organisasi.
 - **Interactive Catch-Me Contact**: arena avatar yang menghindar saat kursor mendekat atau disentuh di layar sentuh, kartu kontak dengan tombol salin satu klik untuk email dan nomor WhatsApp.
 - **Resume Modal Siap Cetak**: tombol `Resume ↗` di navbar dan menu avatar melayang membuka ringkasan CV yang dapat langsung dicetak atau disimpan sebagai PDF.
+- **Halaman Admin CMS (`/admin`)**: panel terproteksi sesi `HttpOnly` untuk mengelola Proyek, Sertifikasi/Prestasi/Organisasi, serta Foto Hero & Foto About secara terpisah, lengkap dengan editor gambar interaktif (crop, zoom, geser posisi, putar 90°) dan upload otomatis ke Vercel Blob.
 
 ## Struktur Proyek
 
@@ -77,13 +79,12 @@ npm run build
 npm run preview
 ```
 
-## Cara Memperbarui Biodata, Proyek, atau Tautan
+## Cara Memperbarui Biodata, Proyek, Sertifikat, dan Foto
 
-Semua konten teks, daftar proyek, 10 keahlian, sertifikasi, timeline pengalaman, dan kontak tersimpan terpusat di **`src/data/ayska.ts`**.
-
-- **Menambah link repo/demo proyek**: buka `src/data/ayska.ts`, ubah properti proyek di array `PROJECTS`.
-- **Mengganti foto profil**: timpa file `public/ayska.jpg` dengan foto baru (pertahankan nama file atau ubah `photoUrl` di `src/data/ayska.ts`).
-- **Mengubah kontak/sosial media**: perbarui objek `AYSKA_PROFILE` di `src/data/ayska.ts`.
+- **Via Halaman Admin (`/admin`)**: buka `https://ayskaeveline.my.id/admin` dan login untuk menambah/mengedit/mengurutkan Proyek, Sertifikasi/Prestasi/Organisasi, serta mengganti & meng-crop Foto Hero dan Foto About secara terpisah.
+- **Environment Variables Vercel**: `ADMIN_USERNAME`, `ADMIN_PASSWORD`, `ADMIN_SESSION_SECRET`, dan `BLOB_READ_WRITE_TOKEN` (otomatis terhubung ke Vercel Blob).
+- **Menjalankan lokal lengkap dengan `/api/*`**: gunakan `npx vercel dev` setelah menarik env via `npx vercel env pull .env.local`.
+- **Biodata & Pengalaman statis**: tersimpan di `src/data/ayska.ts`.
 
 ## Deploy
 

@@ -1,6 +1,8 @@
-import { useCallback, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { MotionConfig } from 'framer-motion';
 import { AYSKA_PROFILE } from './data/ayska';
+import { usePortfolioData } from './hooks/usePortfolioData';
+import { useDynamicFavicon } from './hooks/useDynamicFavicon';
 import { FlightPathOverlay } from './components/FlightPathOverlay';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
@@ -13,7 +15,15 @@ import { FloatingAvatarMenu } from './components/FloatingAvatarMenu';
 import { ResumeModal } from './components/ResumeModal';
 import { Toast } from './components/Toast';
 
-export default function App() {
+const AdminPage = lazy(() => import('./pages/AdminPage'));
+
+function isAdminPath(pathname: string): boolean {
+  return pathname === '/admin' || pathname.startsWith('/admin/');
+}
+
+function PublicPortfolio() {
+  const { siteMedia, projects, certifications } = usePortfolioData();
+  useDynamicFavicon(siteMedia.heroImageUrl);
   const [activeFolderModal, setActiveFolderModal] = useState<FolderKey | null>(null);
   const [resumeOpen, setResumeOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -63,63 +73,107 @@ export default function App() {
   }, []);
 
   return (
-    <MotionConfig reducedMotion="user">
-      <div className="relative min-h-screen w-full overflow-x-clip bg-white text-[#18181b]">
-        <a href="#main-content" className="skip-link">
-          Lewati ke konten utama
-        </a>
+    <div className="relative min-h-screen w-full overflow-x-clip bg-white text-[#18181b]">
+      <a href="#main-content" className="skip-link">
+        Lewati ke konten utama
+      </a>
 
-        {/* Full-page Figma dashed flight path + scroll-driven paper plane */}
-        <FlightPathOverlay />
+      {/* Full-page Figma dashed flight path + scroll-driven paper plane */}
+      <FlightPathOverlay />
 
-        {/* Header Navbar */}
-        <Navbar onOpenResume={() => setResumeOpen(true)} />
+      {/* Header Navbar */}
+      <Navbar onOpenResume={() => setResumeOpen(true)} />
 
-        {/* Main Sections matching Figma vertical flow */}
-        <main id="main-content" className="relative z-10">
-          <Hero
-            onSelectCategory={handleSelectHeroCategory}
-            onCopyEmail={() =>
-              copyToClipboard(
-                AYSKA_PROFILE.email,
-                `Email disalin: ${AYSKA_PROFILE.email}`
-              )
-            }
-            onShowToast={showToast}
-          />
-
-          <FeaturedFolders
-            activeFolderModal={activeFolderModal}
-            onOpenFolder={(folder) => setActiveFolderModal(folder)}
-            onCloseFolder={() => setActiveFolderModal(null)}
-          />
-
-          <RecentExperience />
-
-          <AboutSection />
-
-          <ContactSection onCopy={copyToClipboard} />
-        </main>
-
-        {/* Footer */}
-        <Footer
+      {/* Main Sections matching Figma vertical flow */}
+      <main id="main-content" className="relative z-10">
+        <Hero
+          heroImageUrl={siteMedia.heroImageUrl}
+          heroImageAlt={siteMedia.heroImageAlt}
+          onSelectCategory={handleSelectHeroCategory}
           onCopyEmail={() =>
             copyToClipboard(
               AYSKA_PROFILE.email,
               `Email disalin: ${AYSKA_PROFILE.email}`
             )
           }
+          onShowToast={showToast}
         />
 
-        {/* Floating Bottom-Right Avatar Menu */}
-        <FloatingAvatarMenu onOpenResume={() => setResumeOpen(true)} />
+        <FeaturedFolders
+          projects={projects}
+          certifications={certifications}
+          activeFolderModal={activeFolderModal}
+          onOpenFolder={(folder) => setActiveFolderModal(folder)}
+          onCloseFolder={() => setActiveFolderModal(null)}
+        />
 
-        {/* Printable Resume Modal */}
-        <ResumeModal open={resumeOpen} onClose={() => setResumeOpen(false)} />
+        <RecentExperience />
 
-        {/* Toast Feedback */}
-        <Toast message={toastMessage} />
-      </div>
+        <AboutSection
+          aboutImageUrl={siteMedia.aboutImageUrl}
+          aboutImageAlt={siteMedia.aboutImageAlt}
+          aboutCaption={siteMedia.aboutCaption}
+        />
+
+        <ContactSection onCopy={copyToClipboard} />
+      </main>
+
+      {/* Footer */}
+      <Footer
+        onCopyEmail={() =>
+          copyToClipboard(
+            AYSKA_PROFILE.email,
+            `Email disalin: ${AYSKA_PROFILE.email}`
+          )
+        }
+      />
+
+      {/* Floating Bottom-Right Avatar Menu */}
+      <FloatingAvatarMenu onOpenResume={() => setResumeOpen(true)} />
+
+      {/* Printable Resume Modal */}
+      <ResumeModal
+        open={resumeOpen}
+        onClose={() => setResumeOpen(false)}
+        heroImageUrl={siteMedia.heroImageUrl}
+        projects={projects}
+        certifications={certifications}
+      />
+
+      {/* Toast Feedback */}
+      <Toast message={toastMessage} />
+    </div>
+  );
+}
+
+export default function App() {
+  const [pathname, setPathname] = useState(() =>
+    typeof window !== 'undefined' ? window.location.pathname : '/'
+  );
+
+  useEffect(() => {
+    const onPopState = () => setPathname(window.location.pathname);
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, []);
+
+  return (
+    <MotionConfig reducedMotion="user">
+      {isAdminPath(pathname) ? (
+        <Suspense
+          fallback={
+            <div className="flex min-h-screen items-center justify-center bg-[#fafafa] px-5">
+              <p className="text-[13px] font-semibold text-[#52525c]">
+                Memuat halaman admin...
+              </p>
+            </div>
+          }
+        >
+          <AdminPage />
+        </Suspense>
+      ) : (
+        <PublicPortfolio />
+      )}
     </MotionConfig>
   );
 }

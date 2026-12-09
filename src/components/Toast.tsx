@@ -9,7 +9,7 @@ export function Toast({ message }: ToastProps) {
     <div
       aria-live="polite"
       aria-atomic="true"
-      className="pointer-events-none fixed bottom-6 left-1/2 z-50 -translate-x-1/2 px-4"
+      className="pointer-events-none fixed bottom-6 left-1/2 z-[110] -translate-x-1/2 px-4"
     >
       <AnimatePresence>
         {message && (

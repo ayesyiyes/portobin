@@ -72,23 +72,83 @@ export function FloatingAvatarMenu({ onOpenResume }: FloatingAvatarMenuProps) {
         )}
       </AnimatePresence>
 
-      {/* Bottom-right floating 56x56 avatar toggle matching node 1:544 */}
+      {/* Bottom-right floating cute sakura menu button */}
       <motion.button
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-label={open ? 'Tutup menu navigasi' : 'Buka menu navigasi cepat'}
-        whileHover={{ scale: 1.07 }}
-        whileTap={{ scale: 0.94 }}
-        className="relative flex h-[56px] w-[56px] cursor-pointer items-center justify-center overflow-hidden rounded-full border-[2.5px] border-white bg-white shadow-[0_10px_24px_rgba(0,0,0,0.18)] ring-1 ring-[#18181b]/15"
+        whileHover={{ scale: 1.08, rotate: open ? 0 : 18 }}
+        whileTap={{ scale: 0.92 }}
+        transition={{ type: 'spring', stiffness: 360, damping: 20 }}
+        className={`relative flex h-[56px] w-[56px] cursor-pointer items-center justify-center rounded-full border-2 shadow-[0_10px_26px_rgba(236,72,153,0.24)] transition-colors ${
+          open
+            ? 'border-[#18181b] bg-[#18181b] text-white'
+            : 'border-[#f9a8d4] bg-[#fdf2f8] text-[#ec4899] hover:border-[#ec4899] hover:bg-white'
+        }`}
       >
-        <img
-          src={AYSKA_PROFILE.photoUrl}
-          alt=""
-          className="h-full w-full object-cover object-top"
-        />
+        <AnimatePresence mode="wait" initial={false}>
+          {open ? (
+            <motion.span
+              key="close"
+              initial={{ opacity: 0, rotate: -90, scale: 0.6 }}
+              animate={{ opacity: 1, rotate: 0, scale: 1 }}
+              exit={{ opacity: 0, rotate: 90, scale: 0.6 }}
+              transition={{ duration: 0.18 }}
+              aria-hidden="true"
+              className="text-[18px] font-bold leading-none"
+            >
+              ✕
+            </motion.span>
+          ) : (
+            <motion.span
+              key="sakura"
+              initial={{ opacity: 0, rotate: 90, scale: 0.6 }}
+              animate={{ opacity: 1, rotate: 0, scale: 1 }}
+              exit={{ opacity: 0, rotate: -90, scale: 0.6 }}
+              transition={{ duration: 0.2 }}
+              aria-hidden="true"
+              className="flex items-center justify-center"
+            >
+              <CuteSakuraIcon />
+            </motion.span>
+          )}
+        </AnimatePresence>
         <span className="sr-only">Menu</span>
       </motion.button>
     </div>
+  );
+}
+
+function CuteSakuraIcon() {
+  return (
+    <svg width="30" height="30" viewBox="0 0 64 64" fill="none">
+      <g transform="translate(32 32)">
+        <g transform="rotate(0)">
+          <path d="M0 -4 C-8 -11 -9 -22 -2.5 -23.5 L0 -19.5 L2.5 -23.5 C9 -22 8 -11 0 -4 Z" fill="#F472B6" />
+        </g>
+        <g transform="rotate(72)">
+          <path d="M0 -4 C-8 -11 -9 -22 -2.5 -23.5 L0 -19.5 L2.5 -23.5 C9 -22 8 -11 0 -4 Z" fill="#EC4899" />
+        </g>
+        <g transform="rotate(144)">
+          <path d="M0 -4 C-8 -11 -9 -22 -2.5 -23.5 L0 -19.5 L2.5 -23.5 C9 -22 8 -11 0 -4 Z" fill="#F472B6" />
+        </g>
+        <g transform="rotate(216)">
+          <path d="M0 -4 C-8 -11 -9 -22 -2.5 -23.5 L0 -19.5 L2.5 -23.5 C9 -22 8 -11 0 -4 Z" fill="#EC4899" />
+        </g>
+        <g transform="rotate(288)">
+          <path d="M0 -4 C-8 -11 -9 -22 -2.5 -23.5 L0 -19.5 L2.5 -23.5 C9 -22 8 -11 0 -4 Z" fill="#F472B6" />
+        </g>
+        <circle cx="0" cy="0" r="6" fill="#FEF08A" stroke="#EC4899" strokeWidth="1.8" />
+        <circle cx="-1.8" cy="-0.4" r="1.1" fill="#18181B" />
+        <circle cx="1.8" cy="-0.4" r="1.1" fill="#18181B" />
+        <path
+          d="M-1.5 1.8 C-0.7 2.8 0.7 2.8 1.5 1.8"
+          stroke="#18181B"
+          strokeWidth="1.2"
+          strokeLinecap="round"
+        />
+      </g>
+    </svg>
   );
 }

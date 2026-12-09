@@ -41,7 +41,7 @@ export function FlightPathOverlay() {
       if (!path || !container || !plane) return;
 
       const total = path.getTotalLength();
-      const clamped = Math.min(0.985, Math.max(0.015, 0.03 + progress * 0.94));
+      const clamped = Math.min(1, Math.max(0, progress));
       const dist = clamped * total;
 
       // Exact point on the drawn path + forward lookahead point along the same path
@@ -116,7 +116,11 @@ export function FlightPathOverlay() {
         <div
           ref={planeRef}
           className="absolute will-change-transform"
-          style={{ left: '24%', top: '2.2%', transform: 'translate(-50%, -50%)' }}
+          style={{
+            left: `${(368 / VIEWBOX_W) * 100}%`,
+            top: `${(95 / VIEWBOX_H) * 100}%`,
+            transform: 'translate(-50%, -50%)',
+          }}
         >
           <div className="flex h-9 w-9 items-center justify-center drop-shadow-[0_4px_12px_rgba(236,72,153,0.42)]">
             <img src={paperPlaneSvg} alt="" className="h-7 w-7 select-none" />

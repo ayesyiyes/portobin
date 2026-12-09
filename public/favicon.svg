@@ -1,9 +1,32 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" fill="none">
-  <rect width="64" height="64" rx="16" fill="#FFFFFF" />
-  <rect x="11" y="11" width="42" height="42" rx="4" fill="#FDF2F8" stroke="#EC4899" stroke-width="2.5" />
-  <rect x="7" y="7" width="8" height="8" fill="#FFFFFF" stroke="#EC4899" stroke-width="2" />
-  <rect x="49" y="7" width="8" height="8" fill="#FFFFFF" stroke="#EC4899" stroke-width="2" />
-  <rect x="7" y="49" width="8" height="8" fill="#FFFFFF" stroke="#EC4899" stroke-width="2" />
-  <rect x="49" y="49" width="8" height="8" fill="#FFFFFF" stroke="#EC4899" stroke-width="2" />
-  <text x="32" y="42" text-anchor="middle" font-family="Plus Jakarta Sans, Arial, sans-serif" font-size="28" font-weight="800" fill="#18181B">A</text>
+  <defs>
+    <linearGradient id="bg" x1="8" y1="6" x2="56" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFF5FA" />
+      <stop offset="100%" stop-color="#FCE7F3" />
+    </linearGradient>
+    <linearGradient id="petal" x1="32" y1="8" x2="32" y2="34" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F9A8D4" />
+      <stop offset="100%" stop-color="#EC4899" />
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="18" fill="url(#bg)" stroke="#F472B6" stroke-width="2.5" />
+  <g transform="translate(32 32)">
+    <g transform="rotate(0)">
+      <path d="M0 -4 C-8 -11 -9 -22 -2.5 -23.5 L0 -19.5 L2.5 -23.5 C9 -22 8 -11 0 -4 Z" fill="url(#petal)" />
+    </g>
+    <g transform="rotate(72)">
+      <path d="M0 -4 C-8 -11 -9 -22 -2.5 -23.5 L0 -19.5 L2.5 -23.5 C9 -22 8 -11 0 -4 Z" fill="url(#petal)" />
+    </g>
+    <g transform="rotate(144)">
+      <path d="M0 -4 C-8 -11 -9 -22 -2.5 -23.5 L0 -19.5 L2.5 -23.5 C9 -22 8 -11 0 -4 Z" fill="url(#petal)" />
+    </g>
+    <g transform="rotate(216)">
+      <path d="M0 -4 C-8 -11 -9 -22 -2.5 -23.5 L0 -19.5 L2.5 -23.5 C9 -22 8 -11 0 -4 Z" fill="url(#petal)" />
+    </g>
+    <g transform="rotate(288)">
+      <path d="M0 -4 C-8 -11 -9 -22 -2.5 -23.5 L0 -19.5 L2.5 -23.5 C9 -22 8 -11 0 -4 Z" fill="url(#petal)" />
+    </g>
+    <circle cx="0" cy="0" r="5.5" fill="#FEF08A" stroke="#F472B6" stroke-width="1.6" />
+    <circle cx="0" cy="0" r="2" fill="#EC4899" />
+  </g>
 </svg>

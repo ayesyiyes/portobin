@@ -8,6 +8,8 @@ import chipMlSvg from '../assets/figma/chip-ml.svg';
 import chipTechSvg from '../assets/figma/chip-tech.svg';
 
 interface HeroProps {
+  heroImageUrl?: string;
+  heroImageAlt?: string;
   onSelectCategory: (folderKey: 'projects' | 'skills' | 'certs') => void;
   onCopyEmail: () => void;
   onShowToast: (msg: string) => void;
@@ -45,6 +47,8 @@ const FLAME_COLORS = ['#ff6b35', '#ff9f1c', '#ec4899', '#fb7185', '#facc15'];
 const COPY_COLORS = ['#ec4899', '#f472b6', '#f9a8d4', '#c82882'];
 
 export function Hero({
+  heroImageUrl = AYSKA_PROFILE.photoUrl,
+  heroImageAlt = 'Foto Ayska Eveline Ikbar, siswi SMK Telkom Sidoarjo',
   onSelectCategory,
   onCopyEmail,
   onShowToast,
@@ -287,8 +291,11 @@ export function Hero({
                 className="group relative block h-[250px] w-[250px] cursor-pointer overflow-hidden rounded-[34px] border-[7px] border-white bg-[#fdf2f8] shadow-[0_20px_42px_rgba(236,72,153,0.16),0_8px_20px_rgba(0,0,0,0.1)] sm:h-[285px] sm:w-[285px] lg:h-[310px] lg:w-[310px]"
               >
                 <motion.img
-                  src={AYSKA_PROFILE.photoUrl}
-                  alt="Foto Ayska Eveline Ikbar, siswi SMK Telkom Sidoarjo"
+                  src={heroImageUrl}
+                  alt={heroImageAlt}
+                  onError={(e) => {
+                    e.currentTarget.src = AYSKA_PROFILE.photoUrl;
+                  }}
                   animate={{ scale: avatarHovered ? 1.06 : 1 }}
                   transition={{ type: 'spring', stiffness: 260, damping: 20 }}
                   className="h-full w-full object-cover object-top"
@@ -374,8 +381,11 @@ export function Hero({
                   />
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f472b6] py-1 pr-3 pl-1 shadow-[0_4px_12px_rgba(236,72,153,0.34)]">
                     <img
-                      src={AYSKA_PROFILE.photoUrl}
+                      src={heroImageUrl}
                       alt=""
+                      onError={(e) => {
+                        e.currentTarget.src = AYSKA_PROFILE.photoUrl;
+                      }}
                       className="h-6 w-6 rounded-full border border-white object-cover object-top"
                     />
                     <span className="font-sans text-[13px] font-extrabold leading-none tracking-normal text-[#18181b]">
@@ -481,7 +491,7 @@ export function Hero({
               </button>
             </div>
 
-            {/* ⌘ + V tilted +6deg — Cute Flame Burst Effect (no section jump!) */}
+            {/* ⌘ + V tilted +6deg: Cute Flame Burst Effect (no section jump!) */}
             <div className="relative">
               <div
                 aria-hidden="true"

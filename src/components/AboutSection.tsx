@@ -3,7 +3,17 @@ import { AYSKA_PROFILE } from '../data/ayska';
 import iconUserSvg from '../assets/figma/icon-user.svg';
 import cursorBlueSmSvg from '../assets/figma/cursor-blue-sm.svg';
 
-export function AboutSection() {
+interface AboutSectionProps {
+  aboutImageUrl?: string;
+  aboutImageAlt?: string;
+  aboutCaption?: string;
+}
+
+export function AboutSection({
+  aboutImageUrl = AYSKA_PROFILE.photoUrl,
+  aboutImageAlt = 'Potret Ayska Eveline Ikbar',
+  aboutCaption = 'Ayska Eveline · SIJA',
+}: AboutSectionProps) {
   return (
     <section
       id="about"
@@ -49,14 +59,17 @@ export function AboutSection() {
             >
               <div className="aspect-[4/4.6] w-full overflow-hidden rounded-[14px] bg-[#f4f4f5]">
                 <img
-                  src={AYSKA_PROFILE.photoUrl}
-                  alt="Potret Ayska Eveline Ikbar"
+                  src={aboutImageUrl}
+                  alt={aboutImageAlt}
+                  onError={(e) => {
+                    e.currentTarget.src = AYSKA_PROFILE.photoUrl;
+                  }}
                   className="h-full w-full object-cover object-top"
                 />
               </div>
               <figcaption className="mt-3.5 flex items-center justify-between px-1">
                 <span className="font-hand text-[20px] font-bold text-[#18181b]">
-                  Ayska Eveline · SIJA
+                  {aboutCaption}
                 </span>
                 <span className="rounded-full bg-[#fdf2f8] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#c82882]">
                   AI Track

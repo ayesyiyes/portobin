@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import { EXPERIENCES, type ExperienceItem } from '../data/ayska';
 import iconHistorySvg from '../assets/figma/icon-history.svg';
@@ -91,11 +92,16 @@ export function RecentExperience() {
 
   useEffect(() => {
     if (!detailRole) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') setDetailRole(null);
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
   }, [detailRole]);
 
   return (
@@ -306,80 +312,84 @@ export function RecentExperience() {
         />
       </div>
 
-      {/* Role Details Modal (closable with Escape) */}
-      <AnimatePresence>
-        {detailRole && (
-          <motion.div
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="role-modal-title"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            onClick={() => setDetailRole(null)}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-[3px]"
-          >
-            <motion.div
-              initial={{ opacity: 0, y: 20, scale: 0.96 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 12, scale: 0.96 }}
-              transition={{ type: 'spring', stiffness: 360, damping: 28 }}
-              onClick={(e) => e.stopPropagation()}
-              className="w-full max-w-[560px] overflow-hidden rounded-[24px] border border-[#e4e4e7] bg-white shadow-[0_24px_64px_rgba(0,0,0,0.22)]"
-            >
-              <div
-                style={{ backgroundColor: detailRole.cardBg }}
-                className="flex items-start justify-between gap-4 p-6 text-[#18181b]"
+      {/* Role Details Modal rendered via Portal so it always sits above every section */}
+      {typeof document !== 'undefined' &&
+        createPortal(
+          <AnimatePresence>
+            {detailRole && (
+              <motion.div
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="role-modal-title"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                onClick={() => setDetailRole(null)}
+                className="fixed inset-0 z-[100] flex items-center justify-center bg-black/45 p-4 backdrop-blur-[3px]"
               >
-                <div>
-                  <span className="font-mono text-[11px] font-bold uppercase tracking-[0.8px] text-[#3f1d32]">
-                    {detailRole.period}
-                  </span>
-                  <h3
-                    id="role-modal-title"
-                    className="mt-2 text-[24px] font-extrabold leading-tight text-[#18181b]"
-                  >
-                    {detailRole.role}
-                  </h3>
-                  <p className="mt-1 text-[15px] font-semibold text-[#3f1d32]">
-                    @ {detailRole.organization} · {detailRole.location}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setDetailRole(null)}
-                  aria-label="Tutup detail pengalaman"
-                  className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white/95 text-[15px] font-bold text-[#18181b] hover:bg-[#18181b] hover:text-white"
+                <motion.div
+                  initial={{ opacity: 0, y: 20, scale: 0.96 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: 12, scale: 0.96 }}
+                  transition={{ type: 'spring', stiffness: 360, damping: 28 }}
+                  onClick={(e) => e.stopPropagation()}
+                  className="max-h-[86dvh] w-full max-w-[560px] overflow-y-auto rounded-[24px] border border-[#e4e4e7] bg-white shadow-[0_24px_64px_rgba(0,0,0,0.22)]"
                 >
-                  ✕
-                </button>
-              </div>
-
-              <div className="p-6">
-                <p className="text-[15px] leading-relaxed text-[#27272a]">{detailRole.about}</p>
-                <p className="mt-5 font-mono text-[11px] font-bold uppercase tracking-[1px] text-[#66666e]">
-                  Poin Utama
-                </p>
-                <ul className="mt-2.5 list-disc space-y-2 pl-5 text-[14px] leading-relaxed text-[#3f3f46]">
-                  {detailRole.details.map((d) => (
-                    <li key={d}>{d}</li>
-                  ))}
-                </ul>
-                <div className="mt-5 flex flex-wrap gap-2">
-                  {detailRole.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="rounded-full border border-[#e4e4e7] bg-[#fafafa] px-3 py-1 text-[12px] font-semibold text-[#3f3f46]"
+                  <div
+                    style={{ backgroundColor: detailRole.cardBg }}
+                    className="flex items-start justify-between gap-4 p-6 text-[#18181b]"
+                  >
+                    <div>
+                      <span className="font-mono text-[11px] font-bold uppercase tracking-[0.8px] text-[#3f1d32]">
+                        {detailRole.period}
+                      </span>
+                      <h3
+                        id="role-modal-title"
+                        className="mt-2 text-[24px] font-extrabold leading-tight text-[#18181b]"
+                      >
+                        {detailRole.role}
+                      </h3>
+                      <p className="mt-1 text-[15px] font-semibold text-[#3f1d32]">
+                        @ {detailRole.organization} · {detailRole.location}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setDetailRole(null)}
+                      aria-label="Tutup detail pengalaman"
+                      className="inline-flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-full bg-white/95 text-[15px] font-bold text-[#18181b] hover:bg-[#18181b] hover:text-white"
                     >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-              </div>
-            </motion.div>
-          </motion.div>
+                      ✕
+                    </button>
+                  </div>
+
+                  <div className="p-6">
+                    <p className="text-[15px] leading-relaxed text-[#27272a]">{detailRole.about}</p>
+                    <p className="mt-5 font-mono text-[11px] font-bold uppercase tracking-[1px] text-[#66666e]">
+                      Poin Utama
+                    </p>
+                    <ul className="mt-2.5 list-disc space-y-2 pl-5 text-[14px] leading-relaxed text-[#3f3f46]">
+                      {detailRole.details.map((d) => (
+                        <li key={d}>{d}</li>
+                      ))}
+                    </ul>
+                    <div className="mt-5 flex flex-wrap gap-2">
+                      {detailRole.tags.map((tag) => (
+                        <span
+                          key={tag}
+                          className="rounded-full border border-[#e4e4e7] bg-[#fafafa] px-3 py-1 text-[12px] font-semibold text-[#3f3f46]"
+                        >
+                          {tag}
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>,
+          document.body
         )}
-      </AnimatePresence>
     </section>
   );
 }

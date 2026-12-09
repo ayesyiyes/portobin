@@ -1,31 +1,15 @@
-export interface ProjectItem {
-  id: string;
-  title: string;
-  shortTitle: string;
-  category: 'ML' | 'UI/UX' | 'Product';
-  date: string;
-  summary: string;
-  highlights: string[];
-  tags: string[];
-  accentBg: string;
-  accentColor: string;
-  previewType: 'ml' | 'food' | 'batik';
-  statusNote: string;
-}
+import type {
+  CertificationItem,
+  ProjectItem,
+  SiteMediaConfig,
+} from '../types/portfolio';
+
+export type { CertificationItem, ProjectItem, SiteMediaConfig };
 
 export interface SkillItem {
   name: string;
   level: 'Intermediate' | 'Basic';
   group: 'Data & AI' | 'UI/UX' | 'Database' | 'Soft Skills';
-}
-
-export interface CertificationItem {
-  id: string;
-  title: string;
-  issuer: string;
-  date: string;
-  category: 'Sertifikasi' | 'Prestasi' | 'Organisasi';
-  description: string;
 }
 
 export interface ExperienceItem {
@@ -68,6 +52,17 @@ export const AYSKA_PROFILE = {
     'Saya merupakan siswi SMK Telkom Sidoarjo jurusan Sistem Informasi (SIJA) dengan peminatan AI Specialist yang memiliki minat di bidang Data Science, Artificial Intelligence, serta UI/UX Design. Memiliki pemahaman dasar Machine Learning dan Deep Learning, serta kemampuan dalam UI Design (Figma) dan UX Research untuk merancang produk digital yang terukur dan nyaman digunakan. Saya juga terbiasa berkomunikasi, bekerja dalam tim, dan percaya diri dalam public speaking.',
 };
 
+const SEED_TIMESTAMP = '2026-01-01T00:00:00.000Z';
+
+export const DEFAULT_SITE_MEDIA: SiteMediaConfig = {
+  heroImageUrl: '/ayska.jpg',
+  heroImageAlt: 'Foto Ayska Eveline Ikbar, siswi SMK Telkom Sidoarjo',
+  aboutImageUrl: '/ayska.jpg',
+  aboutImageAlt: 'Potret Ayska Eveline Ikbar',
+  aboutCaption: 'Ayska Eveline · SIJA',
+  updatedAt: SEED_TIMESTAMP,
+};
+
 export const PROJECTS: ProjectItem[] = [
   {
     id: 'fish-prediction',
@@ -87,6 +82,13 @@ export const PROJECTS: ProjectItem[] = [
     accentColor: '#c82882',
     previewType: 'ml',
     statusNote: 'Link repository dan demo segera tersedia',
+    imageUrl: null,
+    imageAlt: 'Pratinjau proyek Fish Quality & Price Prediction',
+    demoUrl: null,
+    repoUrl: null,
+    isPublished: true,
+    sortOrder: 0,
+    updatedAt: SEED_TIMESTAMP,
   },
   {
     id: 'scheduled-food-order',
@@ -106,6 +108,13 @@ export const PROJECTS: ProjectItem[] = [
     accentColor: '#c82882',
     previewType: 'food',
     statusNote: 'Link prototype Figma segera tersedia',
+    imageUrl: null,
+    imageAlt: 'Pratinjau proyek Website Pemesanan Makanan Terjadwal',
+    demoUrl: null,
+    repoUrl: null,
+    isPublished: true,
+    sortOrder: 1,
+    updatedAt: SEED_TIMESTAMP,
   },
   {
     id: 'tjapkoe-batik',
@@ -125,6 +134,13 @@ export const PROJECTS: ProjectItem[] = [
     accentColor: '#a21caf',
     previewType: 'batik',
     statusNote: 'Dokumentasi studi kasus segera ditambahkan',
+    imageUrl: null,
+    imageAlt: 'Pratinjau proyek Tjapkoe Aplikasi Kustomisasi Batik',
+    demoUrl: null,
+    repoUrl: null,
+    isPublished: true,
+    sortOrder: 2,
+    updatedAt: SEED_TIMESTAMP,
   },
 ];
 
@@ -150,6 +166,12 @@ export const CERTIFICATIONS: CertificationItem[] = [
     category: 'Sertifikasi',
     description:
       'Mempelajari data preprocessing, analisis data, EDA, visualisasi data, serta implementasi algoritma Machine Learning dasar menggunakan Python untuk studi kasus klasifikasi.',
+    imageUrl: null,
+    imageAlt: 'Sertifikat Python Data Science Telkom DigiUp',
+    credentialUrl: null,
+    isPublished: true,
+    sortOrder: 0,
+    updatedAt: SEED_TIMESTAMP,
   },
   {
     id: 'insys-fest',
@@ -159,6 +181,12 @@ export const CERTIFICATIONS: CertificationItem[] = [
     category: 'Prestasi',
     description:
       'Meraih Juara 1 Nasional dengan ide bisnis aplikasi kustomisasi batik (Tjapkoe), berperan sebagai UI Designer dalam tim.',
+    imageUrl: null,
+    imageAlt: 'Sertifikat Juara 1 Nasional Business Plan Competition Insys Fest 5.0',
+    credentialUrl: null,
+    isPublished: true,
+    sortOrder: 1,
+    updatedAt: SEED_TIMESTAMP,
   },
   {
     id: 'azure-ai-900',
@@ -168,6 +196,12 @@ export const CERTIFICATIONS: CertificationItem[] = [
     category: 'Sertifikasi',
     description:
       'Menyelesaikan pelatihan persiapan Azure AI Fundamentals yang mencakup konsep dasar kecerdasan buatan, machine learning, dan solusi berbasis cloud di Microsoft Azure.',
+    imageUrl: null,
+    imageAlt: 'Sertifikat Preparation Course for Azure AI Fundamentals AI-900',
+    credentialUrl: null,
+    isPublished: true,
+    sortOrder: 2,
+    updatedAt: SEED_TIMESTAMP,
   },
   {
     id: 'ketua-osis',
@@ -177,6 +211,12 @@ export const CERTIFICATIONS: CertificationItem[] = [
     category: 'Organisasi',
     description:
       'Memimpin pelaksanaan program kerja OSIS, mengoordinasikan anggota, serta mengembangkan kegiatan sekolah yang mendorong kepemimpinan dan kolaborasi.',
+    imageUrl: null,
+    imageAlt: 'Dokumentasi Ketua OSIS SMK Telkom Sidoarjo',
+    credentialUrl: null,
+    isPublished: true,
+    sortOrder: 3,
+    updatedAt: SEED_TIMESTAMP,
   },
   {
     id: 'dewan-ambalan',
@@ -186,6 +226,12 @@ export const CERTIFICATIONS: CertificationItem[] = [
     category: 'Organisasi',
     description:
       'Berperan dalam perencanaan dan pelaksanaan kegiatan kepramukaan serta mendukung operasional acara organisasi.',
+    imageUrl: null,
+    imageAlt: 'Dokumentasi Dewan Ambalan Pramuka SMK Telkom Sidoarjo',
+    credentialUrl: null,
+    isPublished: true,
+    sortOrder: 4,
+    updatedAt: SEED_TIMESTAMP,
   },
   {
     id: 'saka-bakti-husada',
@@ -195,6 +241,12 @@ export const CERTIFICATIONS: CertificationItem[] = [
     category: 'Organisasi',
     description:
       'Berpartisipasi aktif dalam kegiatan edukasi kesehatan dan pengabdian masyarakat di bidang kesehatan.',
+    imageUrl: null,
+    imageAlt: 'Dokumentasi Anggota Saka Bakti Husada Kwarran Sidoarjo',
+    credentialUrl: null,
+    isPublished: true,
+    sortOrder: 5,
+    updatedAt: SEED_TIMESTAMP,
   },
 ];
 

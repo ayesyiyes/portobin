@@ -1,23 +1,47 @@
 import { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { AYSKA_PROFILE, CERTIFICATIONS, PROJECTS, SKILLS } from '../data/ayska';
+import {
+  AYSKA_PROFILE,
+  CERTIFICATIONS,
+  PROJECTS,
+  SKILLS,
+  type CertificationItem,
+  type ProjectItem,
+} from '../data/ayska';
 
 interface ResumeModalProps {
   open: boolean;
   onClose: () => void;
+  heroImageUrl?: string;
+  projects?: ProjectItem[];
+  certifications?: CertificationItem[];
 }
 
-export function ResumeModal({ open, onClose }: ResumeModalProps) {
+export function ResumeModal({
+  open,
+  onClose,
+  heroImageUrl = AYSKA_PROFILE.photoUrl,
+  projects = PROJECTS,
+  certifications = CERTIFICATIONS,
+}: ResumeModalProps) {
   useEffect(() => {
     if (!open) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+    };
   }, [open, onClose]);
 
-  return (
+  if (typeof document === 'undefined') return null;
+
+  return createPortal(
     <AnimatePresence>
       {open && (
         <motion.div
@@ -28,7 +52,7 @@ export function ResumeModal({ open, onClose }: ResumeModalProps) {
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           onClick={onClose}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4 backdrop-blur-[3px]"
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-black/45 p-4 backdrop-blur-[3px]"
         >
           <motion.div
             initial={{ opacity: 0, y: 20, scale: 0.96 }}
@@ -74,8 +98,11 @@ export function ResumeModal({ open, onClose }: ResumeModalProps) {
             <div className="flex-1 space-y-6 overflow-y-auto p-6">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
                 <img
-                  src={AYSKA_PROFILE.photoUrl}
+                  src={heroImageUrl}
                   alt={AYSKA_PROFILE.fullName}
+                  onError={(e) => {
+                    e.currentTarget.src = AYSKA_PROFILE.photoUrl;
+                  }}
                   className="h-20 w-20 rounded-2xl border border-[#e4e4e7] object-cover object-top"
                 />
                 <div className="text-[13px] leading-relaxed text-[#52525c]">
@@ -118,7 +145,7 @@ export function ResumeModal({ open, onClose }: ResumeModalProps) {
                   Proyek Utama
                 </h3>
                 <div className="mt-2 space-y-2.5">
-                  {PROJECTS.map((p) => (
+                  {projects.map((p) => (
                     <div key={p.id} className="rounded-xl border border-[#e4e4e7] p-3.5">
                       <div className="flex flex-wrap justify-between gap-2">
                         <p className="text-[14px] font-bold text-[#18181b]">{p.title}</p>
@@ -153,7 +180,7 @@ export function ResumeModal({ open, onClose }: ResumeModalProps) {
                   Sertifikasi, Prestasi &amp; Organisasi
                 </h3>
                 <ul className="mt-2 space-y-2 text-[13px] text-[#3f3f46]">
-                  {CERTIFICATIONS.map((c) => (
+                  {certifications.map((c) => (
                     <li
                       key={c.id}
                       className="flex flex-wrap justify-between gap-2 border-b border-[#f4f4f5] pb-2 last:border-none"
@@ -172,6 +199,7 @@ export function ResumeModal({ open, onClose }: ResumeModalProps) {
           </motion.div>
         </motion.div>
       )}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 }
