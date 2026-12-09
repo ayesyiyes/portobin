@@ -71,9 +71,6 @@ export function AboutSection({
                 <span className="font-hand text-[20px] font-bold text-[#18181b]">
                   {aboutCaption}
                 </span>
-                <span className="rounded-full bg-[#fdf2f8] px-2.5 py-0.5 font-mono text-[10px] font-bold text-[#c82882]">
-                  AI Track
-                </span>
               </figcaption>
             </motion.figure>
 

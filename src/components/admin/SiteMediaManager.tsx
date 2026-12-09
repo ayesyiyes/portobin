@@ -452,9 +452,6 @@ export function SiteMediaManager({
                   <span className="truncate font-hand text-[16px] font-bold text-[#18181b]">
                     {aboutCaption || DEFAULT_SITE_MEDIA.aboutCaption}
                   </span>
-                  <span className="shrink-0 rounded-full bg-[#fdf2f8] px-2 py-0.5 font-mono text-[9px] font-bold text-[#c82882]">
-                    AI Track
-                  </span>
                 </figcaption>
               </figure>
             </div>
