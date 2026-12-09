@@ -1,4 +1,5 @@
 import { AYSKA_PROFILE } from '../data/ayska';
+import iconInstagramSvg from '../assets/figma/icon-instagram.svg';
 import iconLinkedinSvg from '../assets/figma/icon-linkedin.svg';
 import iconPhoneSvg from '../assets/figma/icon-phone.svg';
 import iconMailSvg from '../assets/figma/icon-mail.svg';
@@ -20,6 +21,15 @@ export function Footer() {
         {/* Right: Verified Social Circle Icons + Tilted Caveat Signature matching node 1:492 */}
         <div className="flex flex-col items-start gap-3 sm:items-end">
           <div className="flex items-center gap-3">
+            <a
+              href={AYSKA_PROFILE.instagramUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Instagram Ayska Eveline (@4ysell__111)"
+              className="flex h-11 w-11 items-center justify-center rounded-full border border-[#e4e4e7] bg-white transition-colors hover:border-[#ec4899] hover:bg-[#fdf2f8]"
+            >
+              <img src={iconInstagramSvg} alt="" aria-hidden="true" className="h-[18px] w-[18px]" />
+            </a>
             <a
               href={AYSKA_PROFILE.linkedinUrl}
               target="_blank"

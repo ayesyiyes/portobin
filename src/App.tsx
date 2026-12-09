@@ -115,7 +115,10 @@ function PublicPortfolio() {
           aboutCaption={siteMedia.aboutCaption}
         />
 
-        <ContactSection onCopy={copyToClipboard} />
+        <ContactSection
+          heroImageUrl={siteMedia.heroImageUrl}
+          onCopy={copyToClipboard}
+        />
       </main>
 
       {/* Footer */}

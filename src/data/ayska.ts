@@ -47,6 +47,8 @@ export const AYSKA_PROFILE = {
   phoneRaw: '085143898545',
   whatsappUrl: 'https://wa.me/6285143898545',
   linkedinUrl: 'https://bit.ly/LinkedIn-Ayska',
+  instagramUrl: 'https://www.instagram.com/4ysell__111/',
+  instagramHandle: '@4ysell__111',
   photoUrl: '/ayska.jpg',
   aboutBio:
     'Saya merupakan siswi SMK Telkom Sidoarjo jurusan Sistem Informasi (SIJA) dengan peminatan AI Specialist yang memiliki minat di bidang Data Science, Artificial Intelligence, serta UI/UX Design. Memiliki pemahaman dasar Machine Learning dan Deep Learning, serta kemampuan dalam UI Design (Figma) dan UX Research untuk merancang produk digital yang terukur dan nyaman digunakan. Saya juga terbiasa berkomunikasi, bekerja dalam tim, dan percaya diri dalam public speaking.',

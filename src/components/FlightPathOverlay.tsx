@@ -71,23 +71,27 @@ export function FlightPathOverlay() {
     syncPlaneToPath(scrollYProgress.get());
     const unsubscribe = scrollYProgress.on('change', syncPlaneToPath);
 
-    const resizeObserver = new ResizeObserver(() => {
+    const handleResize = () => {
       syncPlaneToPath(scrollYProgress.get());
-    });
+    };
+
+    const resizeObserver = new ResizeObserver(handleResize);
     if (containerRef.current) {
       resizeObserver.observe(containerRef.current);
     }
+    window.addEventListener('resize', handleResize);
 
     return () => {
       unsubscribe();
       resizeObserver.disconnect();
+      window.removeEventListener('resize', handleResize);
     };
   }, [scrollYProgress]);
 
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-0 z-0 hidden overflow-hidden lg:block"
+      className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
     >
       <div
         ref={containerRef}
@@ -97,7 +101,7 @@ export function FlightPathOverlay() {
         <svg
           viewBox={`0 0 ${VIEWBOX_W} ${VIEWBOX_H}`}
           preserveAspectRatio="none"
-          className="absolute inset-0 h-full w-full"
+          className="absolute inset-0 h-full w-full opacity-75 lg:opacity-100"
         >
           <path
             ref={pathRef}
@@ -105,9 +109,9 @@ export function FlightPathOverlay() {
             fill="none"
             stroke="#EC4899"
             strokeOpacity="0.42"
-            strokeWidth="5.5"
+            strokeWidth="4.5"
             strokeLinecap="round"
-            strokeDasharray="16 14"
+            strokeDasharray="14 13"
             vectorEffect="non-scaling-stroke"
           />
         </svg>
@@ -122,8 +126,8 @@ export function FlightPathOverlay() {
             transform: 'translate(-50%, -50%)',
           }}
         >
-          <div className="flex h-9 w-9 items-center justify-center drop-shadow-[0_4px_12px_rgba(236,72,153,0.42)]">
-            <img src={paperPlaneSvg} alt="" className="h-7 w-7 select-none" />
+          <div className="flex h-8 w-8 items-center justify-center drop-shadow-[0_4px_12px_rgba(236,72,153,0.42)] sm:h-9 sm:w-9">
+            <img src={paperPlaneSvg} alt="" className="h-6 w-6 select-none sm:h-7 sm:w-7" />
           </div>
         </div>
 

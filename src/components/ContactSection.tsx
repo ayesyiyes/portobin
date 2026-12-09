@@ -2,11 +2,13 @@ import { useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { AYSKA_PROFILE } from '../data/ayska';
 import iconLinkedinSvg from '../assets/figma/icon-linkedin.svg';
+import iconInstagramSvg from '../assets/figma/icon-instagram.svg';
 import iconMailSvg from '../assets/figma/icon-mail.svg';
 import iconCopySvg from '../assets/figma/icon-copy.svg';
 import iconPhoneSvg from '../assets/figma/icon-phone.svg';
 
 interface ContactSectionProps {
+  heroImageUrl?: string;
   onCopy: (value: string, label: string) => void;
 }
 
@@ -19,7 +21,10 @@ const DODGE_BUBBLES = [
   'oke, cek email atau WA ya!',
 ];
 
-export function ContactSection({ onCopy }: ContactSectionProps) {
+export function ContactSection({
+  heroImageUrl = AYSKA_PROFILE.photoUrl,
+  onCopy,
+}: ContactSectionProps) {
   const arenaRef = useRef<HTMLDivElement | null>(null);
   const [offset, setOffset] = useState({ x: 0, y: 0 });
   const [dodgeCount, setDodgeCount] = useState(0);
@@ -104,8 +109,11 @@ export function ContactSection({ onCopy }: ContactSectionProps) {
               className="flex h-[96px] w-[96px] cursor-pointer items-center justify-center overflow-hidden rounded-full border-[1.8px] border-[#111111] bg-white p-[5px] shadow-[0_18px_28px_-6px_rgba(0,0,0,0.16)] transition-transform active:scale-95"
             >
               <img
-                src={AYSKA_PROFILE.photoUrl}
+                src={heroImageUrl}
                 alt="Avatar Ayska Eveline"
+                onError={(e) => {
+                  e.currentTarget.src = AYSKA_PROFILE.photoUrl;
+                }}
                 className="h-full w-full rounded-full object-cover object-top"
               />
             </button>
@@ -144,8 +152,18 @@ export function ContactSection({ onCopy }: ContactSectionProps) {
 
           {/* Rounded Warm Contact Card matching node 1:431 */}
           <div className="mt-5 w-full rounded-[24px] border border-[#deded9] bg-[#f7f7f5] p-5 sm:p-6">
-            {/* Real verified social pills (LinkedIn, WhatsApp, Email) */}
+            {/* Real verified social pills (Instagram, LinkedIn, WhatsApp, Email) */}
             <div className="flex flex-wrap items-center gap-2.5">
+              <a
+                href={AYSKA_PROFILE.instagramUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#deded9] bg-white px-4 py-2 text-[13px] font-bold text-[#111111] shadow-[0_1px_2px_rgba(0,0,0,0.05)] transition-colors hover:border-[#ec4899] hover:text-[#c82882]"
+              >
+                <img src={iconInstagramSvg} alt="" aria-hidden="true" className="h-[15px] w-[15px]" />
+                <span>Instagram</span>
+              </a>
+
               <a
                 href={AYSKA_PROFILE.linkedinUrl}
                 target="_blank"
