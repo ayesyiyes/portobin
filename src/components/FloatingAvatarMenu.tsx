@@ -72,19 +72,19 @@ export function FloatingAvatarMenu({ onOpenResume }: FloatingAvatarMenuProps) {
         )}
       </AnimatePresence>
 
-      {/* Bottom-right floating cute sakura menu button */}
+      {/* Bottom-right floating hand-drawn star menu button */}
       <motion.button
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-label={open ? 'Tutup menu navigasi' : 'Buka menu navigasi cepat'}
-        whileHover={{ scale: 1.08, rotate: open ? 0 : 18 }}
+        whileHover={{ scale: 1.07, rotate: open ? 0 : -8 }}
         whileTap={{ scale: 0.92 }}
         transition={{ type: 'spring', stiffness: 360, damping: 20 }}
-        className={`relative flex h-[56px] w-[56px] cursor-pointer items-center justify-center rounded-full border-2 shadow-[0_10px_26px_rgba(236,72,153,0.24)] transition-colors ${
+        className={`relative flex h-[56px] w-[56px] cursor-pointer items-center justify-center rounded-full border-[1.6px] shadow-[0_10px_24px_rgba(24,24,27,0.12)] transition-colors ${
           open
             ? 'border-[#18181b] bg-[#18181b] text-white'
-            : 'border-[#f9a8d4] bg-[#fdf2f8] text-[#ec4899] hover:border-[#ec4899] hover:bg-white'
+            : 'border-[#e4e4e7] bg-white text-[#ec4899] hover:border-[#ec4899] hover:bg-[#fdf2f8]'
         }`}
       >
         <AnimatePresence mode="wait" initial={false}>
@@ -102,15 +102,15 @@ export function FloatingAvatarMenu({ onOpenResume }: FloatingAvatarMenuProps) {
             </motion.span>
           ) : (
             <motion.span
-              key="sakura"
-              initial={{ opacity: 0, rotate: 90, scale: 0.6 }}
+              key="hand-star"
+              initial={{ opacity: 0, rotate: 45, scale: 0.65 }}
               animate={{ opacity: 1, rotate: 0, scale: 1 }}
-              exit={{ opacity: 0, rotate: -90, scale: 0.6 }}
+              exit={{ opacity: 0, rotate: -45, scale: 0.65 }}
               transition={{ duration: 0.2 }}
               aria-hidden="true"
               className="flex items-center justify-center"
             >
-              <CuteSakuraIcon />
+              <HandDrawnStarIcon />
             </motion.span>
           )}
         </AnimatePresence>
@@ -120,35 +120,33 @@ export function FloatingAvatarMenu({ onOpenResume }: FloatingAvatarMenuProps) {
   );
 }
 
-function CuteSakuraIcon() {
+/**
+ * Custom hand-sketched 5-point star doodle matching the site's Caveat
+ * handwritten canvas aesthetic (organic marker strokes, no emoji/face).
+ */
+function HandDrawnStarIcon() {
   return (
-    <svg width="30" height="30" viewBox="0 0 64 64" fill="none">
-      <g transform="translate(32 32)">
-        <g transform="rotate(0)">
-          <path d="M0 -4 C-8 -11 -9 -22 -2.5 -23.5 L0 -19.5 L2.5 -23.5 C9 -22 8 -11 0 -4 Z" fill="#F472B6" />
-        </g>
-        <g transform="rotate(72)">
-          <path d="M0 -4 C-8 -11 -9 -22 -2.5 -23.5 L0 -19.5 L2.5 -23.5 C9 -22 8 -11 0 -4 Z" fill="#EC4899" />
-        </g>
-        <g transform="rotate(144)">
-          <path d="M0 -4 C-8 -11 -9 -22 -2.5 -23.5 L0 -19.5 L2.5 -23.5 C9 -22 8 -11 0 -4 Z" fill="#F472B6" />
-        </g>
-        <g transform="rotate(216)">
-          <path d="M0 -4 C-8 -11 -9 -22 -2.5 -23.5 L0 -19.5 L2.5 -23.5 C9 -22 8 -11 0 -4 Z" fill="#EC4899" />
-        </g>
-        <g transform="rotate(288)">
-          <path d="M0 -4 C-8 -11 -9 -22 -2.5 -23.5 L0 -19.5 L2.5 -23.5 C9 -22 8 -11 0 -4 Z" fill="#F472B6" />
-        </g>
-        <circle cx="0" cy="0" r="6" fill="#FEF08A" stroke="#EC4899" strokeWidth="1.8" />
-        <circle cx="-1.8" cy="-0.4" r="1.1" fill="#18181B" />
-        <circle cx="1.8" cy="-0.4" r="1.1" fill="#18181B" />
-        <path
-          d="M-1.5 1.8 C-0.7 2.8 0.7 2.8 1.5 1.8"
-          stroke="#18181B"
-          strokeWidth="1.2"
-          strokeLinecap="round"
-        />
-      </g>
+    <svg width="32" height="32" viewBox="0 0 40 40" fill="none">
+      {/* Soft offset blush marker fill inside the hand-drawn star */}
+      <path
+        d="M20.2 8.9 Q21.9 13.8 24.1 16.4 Q27.8 16.4 32.1 16.9 Q28.6 19.6 25.8 23.3 Q27 27.6 28 31.4 Q23.8 29.2 20.6 27.1 Q16.8 29.5 13 31.8 Q14 27.4 15.3 23.5 Q12.3 20.3 8.9 17.6 Q13.1 17 16.7 16.7 Q18.4 13.2 20.2 8.9 Z"
+        fill="#FCE7F3"
+      />
+      {/* Main organic single-pen handwritten star stroke with slight natural overshoot */}
+      <path
+        d="M19.1 7.3 Q21.2 12.6 23.2 15.4 Q27.3 15.1 31.8 15.6 Q28.1 18.6 24.8 22.3 Q26.1 26.8 27.3 30.8 Q23 28.4 19.5 26.1 Q15.7 28.7 11.7 31.2 Q12.9 26.7 14.3 22.7 Q11.1 19.4 7.5 16.5 Q12 16 15.7 15.7 Q17.6 11.9 19.5 7.1"
+        stroke="#EC4899"
+        strokeWidth="2.15"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      {/* Delicate second hand-drawn sketch accent near top-right */}
+      <path
+        d="M32.4 8.2 L33.6 10.6 M31.2 9.6 L34.6 9.1"
+        stroke="#F472B6"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
     </svg>
   );
 }

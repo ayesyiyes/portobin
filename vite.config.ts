@@ -115,4 +115,7 @@ function localVercelApiPlugin(): Plugin {
 
 export default defineConfig({
   plugins: [react(), tailwindcss(), localVercelApiPlugin()],
+  server: {
+    host: true,
+  },
 });
