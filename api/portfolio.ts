@@ -1,7 +1,7 @@
 import { readPortfolioStore } from './_lib/storage.js';
 import type { PublicPortfolioPayload } from '../src/types/portfolio.js';
 
-export async function GET(request: Request): Promise<Response> {
+export async function GET(): Promise<Response> {
   try {
     const store = await readPortfolioStore();
     const payload: PublicPortfolioPayload = {
@@ -15,16 +15,11 @@ export async function GET(request: Request): Promise<Response> {
       updatedAt: store.updatedAt,
     };
 
-    const url = new URL(request.url);
-    const noCache = url.searchParams.get('fresh') === '1';
-
     return new Response(JSON.stringify(payload), {
       status: 200,
       headers: {
         'Content-Type': 'application/json; charset=utf-8',
-        'Cache-Control': noCache
-          ? 'no-store'
-          : 'public, s-maxage=15, stale-while-revalidate=60',
+        'Cache-Control': 'no-store',
       },
     });
   } catch (err) {

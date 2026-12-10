@@ -10,6 +10,7 @@ import chipTechSvg from '../assets/figma/chip-tech.svg';
 interface HeroProps {
   heroImageUrl?: string;
   heroImageAlt?: string;
+  mediaReady?: boolean;
   onSelectCategory: (folderKey: 'projects' | 'skills' | 'certs') => void;
   onCopyEmail: () => void;
   onShowToast: (msg: string) => void;
@@ -49,6 +50,7 @@ const COPY_COLORS = ['#ec4899', '#f472b6', '#f9a8d4', '#c82882'];
 export function Hero({
   heroImageUrl = AYSKA_PROFILE.photoUrl,
   heroImageAlt = 'Foto Ayska Eveline Ikbar, siswi SMK Telkom Sidoarjo',
+  mediaReady = true,
   onSelectCategory,
   onCopyEmail,
   onShowToast,
@@ -290,16 +292,28 @@ export function Hero({
                 aria-label="Klik foto Ayska Eveline untuk animasi lucu dan menyapa"
                 className="group relative block h-[250px] w-[250px] cursor-pointer overflow-hidden rounded-[34px] border-[7px] border-white bg-[#fdf2f8] shadow-[0_20px_42px_rgba(236,72,153,0.16),0_8px_20px_rgba(0,0,0,0.1)] sm:h-[285px] sm:w-[285px] lg:h-[310px] lg:w-[310px]"
               >
-                <motion.img
-                  src={heroImageUrl}
-                  alt={heroImageAlt}
-                  onError={(e) => {
-                    e.currentTarget.src = AYSKA_PROFILE.photoUrl;
-                  }}
-                  animate={{ scale: avatarHovered ? 1.06 : 1 }}
-                  transition={{ type: 'spring', stiffness: 260, damping: 20 }}
-                  className="h-full w-full object-cover object-top"
-                />
+                {mediaReady ? (
+                  <motion.img
+                    key={heroImageUrl}
+                    src={heroImageUrl}
+                    alt={heroImageAlt}
+                    onError={(e) => {
+                      e.currentTarget.src = AYSKA_PROFILE.photoUrl;
+                    }}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1, scale: avatarHovered ? 1.06 : 1 }}
+                    transition={{
+                      opacity: { duration: 0.22 },
+                      scale: { type: 'spring', stiffness: 260, damping: 20 },
+                    }}
+                    className="h-full w-full object-cover object-top"
+                  />
+                ) : (
+                  <div
+                    aria-hidden="true"
+                    className="h-full w-full animate-pulse bg-[#fce7f3]"
+                  />
+                )}
 
                 {/* Soft glossy shine sweep on hover */}
                 <motion.span
@@ -380,14 +394,21 @@ export function Hero({
                     className="-mr-1.5 -mt-3 h-[22px] w-[22px] -rotate-22"
                   />
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-[#f472b6] py-1 pr-3 pl-1 shadow-[0_4px_12px_rgba(236,72,153,0.34)]">
-                    <img
-                      src={heroImageUrl}
-                      alt=""
-                      onError={(e) => {
-                        e.currentTarget.src = AYSKA_PROFILE.photoUrl;
-                      }}
-                      className="h-6 w-6 rounded-full border border-white object-cover object-top"
-                    />
+                    {mediaReady ? (
+                      <img
+                        src={heroImageUrl}
+                        alt=""
+                        onError={(e) => {
+                          e.currentTarget.src = AYSKA_PROFILE.photoUrl;
+                        }}
+                        className="h-6 w-6 rounded-full border border-white object-cover object-top"
+                      />
+                    ) : (
+                      <span
+                        aria-hidden="true"
+                        className="h-6 w-6 rounded-full border border-white bg-[#fce7f3]"
+                      />
+                    )}
                     <span className="font-sans text-[13px] font-extrabold leading-none tracking-normal text-[#18181b]">
                       {AYSKA_PROFILE.shortName}
                     </span>

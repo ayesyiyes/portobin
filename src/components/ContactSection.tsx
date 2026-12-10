@@ -9,6 +9,7 @@ import iconPhoneSvg from '../assets/figma/icon-phone.svg';
 
 interface ContactSectionProps {
   heroImageUrl?: string;
+  mediaReady?: boolean;
   onCopy: (value: string, label: string) => void;
 }
 
@@ -23,6 +24,7 @@ const DODGE_BUBBLES = [
 
 export function ContactSection({
   heroImageUrl = AYSKA_PROFILE.photoUrl,
+  mediaReady = true,
   onCopy,
 }: ContactSectionProps) {
   const arenaRef = useRef<HTMLDivElement | null>(null);
@@ -108,14 +110,21 @@ export function ContactSection({
               aria-label="Avatar interaktif Ayska, ketuk untuk membuatnya berpindah"
               className="flex h-[96px] w-[96px] cursor-pointer items-center justify-center overflow-hidden rounded-full border-[1.8px] border-[#111111] bg-white p-[5px] shadow-[0_18px_28px_-6px_rgba(0,0,0,0.16)] transition-transform active:scale-95"
             >
-              <img
-                src={heroImageUrl}
-                alt="Avatar Ayska Eveline"
-                onError={(e) => {
-                  e.currentTarget.src = AYSKA_PROFILE.photoUrl;
-                }}
-                className="h-full w-full rounded-full object-cover object-top"
-              />
+              {mediaReady ? (
+                <img
+                  src={heroImageUrl}
+                  alt="Avatar Ayska Eveline"
+                  onError={(e) => {
+                    e.currentTarget.src = AYSKA_PROFILE.photoUrl;
+                  }}
+                  className="h-full w-full rounded-full object-cover object-top"
+                />
+              ) : (
+                <span
+                  aria-hidden="true"
+                  className="h-full w-full animate-pulse rounded-full bg-[#fce7f3]"
+                />
+              )}
             </button>
           </motion.div>
 

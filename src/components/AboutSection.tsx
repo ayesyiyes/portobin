@@ -7,12 +7,14 @@ interface AboutSectionProps {
   aboutImageUrl?: string;
   aboutImageAlt?: string;
   aboutCaption?: string;
+  mediaReady?: boolean;
 }
 
 export function AboutSection({
   aboutImageUrl = AYSKA_PROFILE.photoUrl,
   aboutImageAlt = 'Potret Ayska Eveline Ikbar',
   aboutCaption = 'Ayska Eveline · SIJA',
+  mediaReady = true,
 }: AboutSectionProps) {
   return (
     <section
@@ -57,15 +59,22 @@ export function AboutSection({
               transition={{ type: 'spring', stiffness: 300, damping: 20 }}
               className="-rotate-2 rounded-[22px] border border-[#e4e4e7] bg-white p-3.5 pb-5 shadow-[0_16px_38px_rgba(0,0,0,0.08)]"
             >
-              <div className="aspect-[4/4.6] w-full overflow-hidden rounded-[14px] bg-[#f4f4f5]">
-                <img
-                  src={aboutImageUrl}
-                  alt={aboutImageAlt}
-                  onError={(e) => {
-                    e.currentTarget.src = AYSKA_PROFILE.photoUrl;
-                  }}
-                  className="h-full w-full object-cover object-top"
-                />
+              <div className="aspect-[4/4.6] w-full overflow-hidden rounded-[14px] bg-[#fdf2f8]">
+                {mediaReady ? (
+                  <img
+                    src={aboutImageUrl}
+                    alt={aboutImageAlt}
+                    onError={(e) => {
+                      e.currentTarget.src = AYSKA_PROFILE.photoUrl;
+                    }}
+                    className="h-full w-full object-cover object-top"
+                  />
+                ) : (
+                  <div
+                    aria-hidden="true"
+                    className="h-full w-full animate-pulse bg-[#fce7f3]"
+                  />
+                )}
               </div>
               <figcaption className="mt-3.5 flex items-center justify-between px-1">
                 <span className="font-hand text-[20px] font-bold text-[#18181b]">

@@ -8,6 +8,7 @@ import type {
 } from '../types/portfolio';
 import { Toast } from '../components/Toast';
 import { useDynamicFavicon } from '../hooks/useDynamicFavicon';
+import { readPortfolioCache, writePortfolioCache } from '../hooks/usePortfolioData';
 import { ImageLightbox, type LightboxImage } from '../components/ImageLightbox';
 import { AdminLogin } from '../components/admin/AdminLogin';
 import { ProjectFormModal } from '../components/admin/ProjectFormModal';
@@ -25,8 +26,11 @@ export default function AdminPage() {
   const [activeTab, setActiveTab] = useState<AdminTab>('projects');
   const [projects, setProjects] = useState<ProjectItem[]>([]);
   const [certifications, setCertifications] = useState<CertificationItem[]>([]);
-  const [siteMedia, setSiteMedia] = useState<SiteMediaConfig>(DEFAULT_SITE_MEDIA);
-  useDynamicFavicon(siteMedia.heroImageUrl);
+  const [siteMedia, setSiteMedia] = useState<SiteMediaConfig>(
+    () => readPortfolioCache()?.siteMedia || DEFAULT_SITE_MEDIA
+  );
+  const [mediaLoaded, setMediaLoaded] = useState(() => Boolean(readPortfolioCache()));
+  useDynamicFavicon(mediaLoaded ? siteMedia.heroImageUrl : null);
 
   const [loadingData, setLoadingData] = useState(false);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -109,9 +113,20 @@ export default function AdminPage() {
         { siteMedia: SiteMediaConfig },
       ];
 
-      setProjects(projData.projects || []);
-      setCertifications(certData.certifications || []);
-      if (mediaData.siteMedia) setSiteMedia(mediaData.siteMedia);
+      const nextProjects = projData.projects || [];
+      const nextCerts = certData.certifications || [];
+      const nextMedia = mediaData.siteMedia || DEFAULT_SITE_MEDIA;
+
+      setProjects(nextProjects);
+      setCertifications(nextCerts);
+      setSiteMedia(nextMedia);
+      setMediaLoaded(true);
+
+      writePortfolioCache({
+        siteMedia: nextMedia,
+        projects: nextProjects.filter((p) => p.isPublished),
+        certifications: nextCerts.filter((c) => c.isPublished),
+      });
     } catch (err) {
       setLoadError(err instanceof Error ? err.message : 'Gagal memuat data admin.');
     } finally {
@@ -312,9 +327,13 @@ export default function AdminPage() {
 
       if (deleteTarget.type === 'project' && data.projects) {
         setProjects(data.projects);
+        writePortfolioCache({ projects: data.projects.filter((p) => p.isPublished) });
         showToast('Proyek berhasil dihapus.');
       } else if (deleteTarget.type === 'certification' && data.certifications) {
         setCertifications(data.certifications);
+        writePortfolioCache({
+          certifications: data.certifications.filter((c) => c.isPublished),
+        });
         showToast('Sertifikasi berhasil dihapus.');
       }
       setDeleteTarget(null);
@@ -933,6 +952,8 @@ export default function AdminPage() {
                 siteMedia={siteMedia}
                 onUpdated={(nextMedia, msg) => {
                   setSiteMedia(nextMedia);
+                  setMediaLoaded(true);
+                  writePortfolioCache({ siteMedia: nextMedia });
                   showToast(msg);
                 }}
                 onAuthExpired={handleAuthExpired}
@@ -949,6 +970,7 @@ export default function AdminPage() {
         onClose={() => setProjectModalOpen(false)}
         onSaved={(nextProjects, msg) => {
           setProjects(nextProjects);
+          writePortfolioCache({ projects: nextProjects.filter((p) => p.isPublished) });
           showToast(msg);
         }}
         onAuthExpired={handleAuthExpired}
@@ -960,6 +982,9 @@ export default function AdminPage() {
         onClose={() => setCertModalOpen(false)}
         onSaved={(nextCerts, msg) => {
           setCertifications(nextCerts);
+          writePortfolioCache({
+            certifications: nextCerts.filter((c) => c.isPublished),
+          });
           showToast(msg);
         }}
         onAuthExpired={handleAuthExpired}

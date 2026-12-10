@@ -22,8 +22,8 @@ function isAdminPath(pathname: string): boolean {
 }
 
 function PublicPortfolio() {
-  const { siteMedia, projects, certifications } = usePortfolioData();
-  useDynamicFavicon(siteMedia.heroImageUrl);
+  const { siteMedia, projects, certifications, mediaReady } = usePortfolioData();
+  useDynamicFavicon(mediaReady ? siteMedia.heroImageUrl : null);
   const [activeFolderModal, setActiveFolderModal] = useState<FolderKey | null>(null);
   const [resumeOpen, setResumeOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -89,6 +89,7 @@ function PublicPortfolio() {
         <Hero
           heroImageUrl={siteMedia.heroImageUrl}
           heroImageAlt={siteMedia.heroImageAlt}
+          mediaReady={mediaReady}
           onSelectCategory={handleSelectHeroCategory}
           onCopyEmail={() =>
             copyToClipboard(
@@ -113,10 +114,12 @@ function PublicPortfolio() {
           aboutImageUrl={siteMedia.aboutImageUrl}
           aboutImageAlt={siteMedia.aboutImageAlt}
           aboutCaption={siteMedia.aboutCaption}
+          mediaReady={mediaReady}
         />
 
         <ContactSection
           heroImageUrl={siteMedia.heroImageUrl}
+          mediaReady={mediaReady}
           onCopy={copyToClipboard}
         />
       </main>
