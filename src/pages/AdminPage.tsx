@@ -565,18 +565,13 @@ export default function AdminPage() {
       {/* Top Bar */}
       <header className="sticky top-0 z-30 border-b border-[#e4e4e7] bg-white/95 backdrop-blur-sm">
         <div className="mx-auto flex w-full max-w-[1100px] flex-wrap items-center justify-between gap-3 px-5 py-3.5 sm:px-8">
-          <div className="flex items-center gap-3">
-            <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#f9a8d4] bg-[#fdf2f8]">
-              <img src="/favicon.svg?v=2" alt="" aria-hidden="true" className="h-6 w-6" />
-            </span>
-            <div>
-              <h1 className="text-[17px] font-extrabold tracking-[-0.4px] text-[#18181b]">
-                Ayska Admin
-              </h1>
-              <p className="text-[12px] font-medium text-[#52525c]">
-                Masuk sebagai <span className="font-bold text-[#c82882]">{username}</span>
-              </p>
-            </div>
+          <div>
+            <h1 className="text-[17px] font-extrabold tracking-[-0.4px] text-[#18181b]">
+              Ayska Admin
+            </h1>
+            <p className="text-[12px] font-medium text-[#52525c]">
+              Masuk sebagai <span className="font-bold text-[#c82882]">{username}</span>
+            </p>
           </div>
 
           <div className="flex items-center gap-2">

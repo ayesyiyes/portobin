@@ -54,18 +54,13 @@ export function AdminLogin({ onSuccess, sessionNotice }: AdminLoginProps) {
   return (
     <div className="flex min-h-screen w-full items-center justify-center bg-[#fafafa] px-5 py-12">
       <div className="w-full max-w-[420px] rounded-[24px] border border-[#e4e4e7] bg-white p-7 shadow-[0_20px_50px_-14px_rgba(24,24,27,0.1)] sm:p-8">
-        <div className="flex items-center gap-3">
-          <span className="flex h-11 w-11 items-center justify-center rounded-2xl border border-[#f9a8d4] bg-[#fdf2f8]">
-            <img src="/favicon.svg?v=2" alt="" aria-hidden="true" className="h-7 w-7" />
-          </span>
-          <div>
-            <h1 className="text-[20px] font-extrabold tracking-[-0.5px] text-[#18181b]">
-              Ayska Admin
-            </h1>
-            <p className="text-[12px] font-medium text-[#52525c]">
-              Kelola proyek, sertifikat, foto Hero &amp; About
-            </p>
-          </div>
+        <div>
+          <h1 className="text-[20px] font-extrabold tracking-[-0.5px] text-[#18181b]">
+            Ayska Admin
+          </h1>
+          <p className="mt-0.5 text-[12px] font-medium text-[#52525c]">
+            Kelola proyek, keahlian, sertifikat, CV, &amp; foto
+          </p>
         </div>
 
         {sessionNotice && (

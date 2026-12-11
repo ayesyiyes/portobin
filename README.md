@@ -28,8 +28,7 @@ Dibangun dengan antarmuka interaktif bergaya kanvas desain (kotak seleksi, jalur
 ```text
 porto_ayes/
 ├── public/
-│   ├── ayska.jpg                 # Foto profil Ayska
-│   ├── favicon.svg               # Favicon SVG bertema seleksi kanvas
+│   ├── ayska.jpg                 # Foto profil default Ayska
 │   └── robots.txt                # Aturan crawler pencarian
 ├── src/
 │   ├── assets/figma/             # 30 aset SVG lokal (ikon, folder, jalur pesawat)
