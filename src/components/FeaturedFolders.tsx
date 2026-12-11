@@ -60,19 +60,19 @@ export function FeaturedFolders({
       {
         key: 'projects',
         title: 'Projects',
-        subtitle: 'Karya ML & UI/UX pilihan',
+        subtitle: 'Karya ML & Development',
         iconMd: folderProjMdSvg,
         quickItems: projectQuick,
       },
       {
         key: 'skills',
         title: 'Skills & Stack',
-        subtitle: 'Data Science, Figma & Soft Skills',
+        subtitle: 'Data Science, Web Development & Soft Skills',
         iconMd: folderBookMdSvg,
         quickItems: [
           'Python, Data Analysis & ML',
-          'UI Design (Figma) & UX Research',
-          'MySQL, Public Speaking & Teamwork',
+          'Web Development & Database',
+          'Public Speaking & Teamwork',
         ],
       },
       {
@@ -451,10 +451,10 @@ function FolderPeekCards({
           transition={{ type: 'spring', stiffness: 300, damping: 22 }}
           className="pointer-events-none absolute top-[50px] right-[10%] flex h-[150px] w-[160px] flex-col rounded-[12px] border border-[#e4e4e7] bg-white p-2.5 shadow-[0_8px_24px_rgba(0,0,0,0.08)]"
         >
-          <MiniWindowBar tag="UI/UX" />
+          <MiniWindowBar tag="Web Dev" />
           <div className="mt-2 space-y-1.5">
             <span className="block rounded bg-[#fce7f3] px-1.5 py-1 text-[9px] font-bold text-[#c82882]">
-              Figma · UX Research
+              Web Development · Frontend
             </span>
             <span className="block rounded bg-[#f4f4f5] px-1.5 py-1 text-[8px] font-semibold text-[#3f3f46]">
               MySQL · Public Speaking
@@ -807,7 +807,7 @@ function FolderInspectorModal({
                   {folderKey === 'skills' && (
                     <div>
                       <div className="mb-4 flex flex-wrap gap-2">
-                        {(['Semua', 'Data & AI', 'UI/UX', 'Database', 'Soft Skills'] as const).map(
+                        {(['Semua', 'Data & AI', 'Web Development', 'Database', 'Soft Skills'] as const).map(
                           (grp) => (
                             <button
                               key={grp}

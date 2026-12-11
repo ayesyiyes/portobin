@@ -29,7 +29,7 @@ interface BurstParticle {
 const AVATAR_GREETINGS = [
   'Halo! Aku Ayska Eveline.',
   'SMK Telkom Sidoarjo · SIJA',
-  'Data Science, AI & UI/UX',
+  'Data Science, AI & Web Dev',
   'Ketua OSIS 2026!',
 ];
 
@@ -39,7 +39,7 @@ const HERO_CHIPS: Array<{
   folder: 'projects' | 'skills' | 'certs';
 }> = [
   { label: 'Data', icon: chipCodeSvg, folder: 'skills' },
-  { label: 'UI/UX', icon: chipProductSvg, folder: 'projects' },
+  { label: 'Web Dev', icon: chipProductSvg, folder: 'projects' },
   { label: 'ML & AI', icon: chipMlSvg, folder: 'projects' },
   { label: 'SIJA', icon: chipTechSvg, folder: 'certs' },
 ];
@@ -416,12 +416,12 @@ export function Hero({
                 </motion.span>
               </span>
 
-              <span className="block pt-1">side of AI &amp; UI.</span>
+              <span className="block pt-1">side of AI &amp; Web.</span>
             </h1>
 
             <p className="mt-5 max-w-[520px] text-[15px] font-medium leading-relaxed text-[#52525c] sm:text-[16px]">
               {AYSKA_PROFILE.fullName}, siswi {AYSKA_PROFILE.school} ({AYSKA_PROFILE.track}).
-              Fokus pada Data Science, Machine Learning, dan UI/UX Design.
+              Fokus pada Data Science, Machine Learning, dan Web Development.
             </p>
           </motion.div>
         </div>

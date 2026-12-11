@@ -163,7 +163,7 @@ export function AboutSection({
                   </span>
                 </span>
               </span>
-              . With data, design, and room to keep growing.
+              . With data, web development, and room to keep growing.
             </h3>
 
             <p className="mt-7 text-[16px] font-medium leading-[1.68] text-[#52525c] sm:text-[18px]">

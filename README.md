@@ -1,6 +1,6 @@
 # Ayska Eveline Ikbar | Personal Portfolio
 
-Website portofolio pribadi **Ayska Eveline Ikbar**, siswi SMK Telkom Sidoarjo jurusan Sistem Informasi Jaringan Aplikasi (SIJA) peminatan AI Specialist yang berfokus pada Data Science, Machine Learning, dan UI/UX Design.
+Website portofolio pribadi **Ayska Eveline Ikbar**, siswi SMK Telkom Sidoarjo jurusan Sistem Informasi Jaringan Aplikasi (SIJA) peminatan AI Specialist yang berfokus pada Data Science, Machine Learning, dan Web Development.
 
 Dibangun dengan antarmuka interaktif bergaya kanvas desain (kotak seleksi, jalur pesawat kertas mengikuti scroll, folder 3D interaktif, timeline pengalaman, dan arena avatar kontak).
 

@@ -9,7 +9,7 @@ export type { CertificationItem, ProjectItem, SiteMediaConfig };
 export interface SkillItem {
   name: string;
   level: 'Intermediate' | 'Basic';
-  group: 'Data & AI' | 'UI/UX' | 'Database' | 'Soft Skills';
+  group: 'Data & AI' | 'Web Development' | 'Database' | 'Soft Skills';
 }
 
 export interface ExperienceItem {
@@ -35,7 +35,7 @@ export const AYSKA_PROFILE = {
   lastName: 'eveline',
   fullName: 'Ayska Eveline Ikbar',
   shortName: 'Ayska',
-  role: 'Junior Data Scientist & UI/UX Designer',
+  role: 'Junior Data Scientist & Web Developer',
   school: 'SMK Telkom Sidoarjo',
   major: 'Sistem Informasi Jaringan Aplikasi (SIJA)',
   track: 'AI Specialist Track',
@@ -51,7 +51,7 @@ export const AYSKA_PROFILE = {
   instagramHandle: '@4ysell__111',
   photoUrl: '/ayska.jpg',
   aboutBio:
-    'Saya merupakan siswi SMK Telkom Sidoarjo jurusan Sistem Informasi (SIJA) dengan peminatan AI Specialist yang memiliki minat di bidang Data Science, Artificial Intelligence, serta UI/UX Design. Memiliki pemahaman dasar Machine Learning dan Deep Learning, serta kemampuan dalam UI Design (Figma) dan UX Research untuk merancang produk digital yang terukur dan nyaman digunakan. Saya juga terbiasa berkomunikasi, bekerja dalam tim, dan percaya diri dalam public speaking.',
+    'Saya merupakan siswi SMK Telkom Sidoarjo jurusan Sistem Informasi (SIJA) dengan peminatan AI Specialist yang memiliki minat di bidang Data Science, Artificial Intelligence, serta Web Development. Memiliki pemahaman dasar Machine Learning dan Deep Learning, serta kemampuan dalam pengembangan Web Development untuk membangun produk digital yang terukur, responsif, dan nyaman digunakan. Saya juga terbiasa berkomunikasi, bekerja dalam tim, dan percaya diri dalam public speaking.',
 };
 
 const SEED_TIMESTAMP = '2026-01-01T00:00:00.000Z';
@@ -151,8 +151,8 @@ export const SKILLS: SkillItem[] = [
   { name: 'Data Preprocessing & Visualization', level: 'Intermediate', group: 'Data & AI' },
   { name: 'Machine Learning', level: 'Intermediate', group: 'Data & AI' },
   { name: 'Deep Learning', level: 'Basic', group: 'Data & AI' },
-  { name: 'UI Design (Figma)', level: 'Intermediate', group: 'UI/UX' },
-  { name: 'UX Research', level: 'Intermediate', group: 'UI/UX' },
+  { name: 'Web Development (HTML, CSS, JS)', level: 'Intermediate', group: 'Web Development' },
+  { name: 'Frontend & Responsive Web', level: 'Intermediate', group: 'Web Development' },
   { name: 'MySQL', level: 'Intermediate', group: 'Database' },
   { name: 'Problem Solving & Analytical Thinking', level: 'Intermediate', group: 'Soft Skills' },
   { name: 'Communication & Public Speaking', level: 'Intermediate', group: 'Soft Skills' },
@@ -264,13 +264,13 @@ export const EXPERIENCES: ExperienceItem[] = [
     badgeText: 'TS',
     badgeBg: '#ec4899',
     about:
-      'Menempuh pendidikan jurusan Sistem Informasi Jaringan Aplikasi (SIJA) dengan peminatan AI Specialist. Fokus pada Data Science, Machine Learning, basis data MySQL, serta perancangan antarmuka UI/UX.',
+      'Menempuh pendidikan jurusan Sistem Informasi Jaringan Aplikasi (SIJA) dengan peminatan AI Specialist. Fokus pada Data Science, Machine Learning, basis data MySQL, serta pengembangan Web Development.',
     details: [
       'Mempelajari Python untuk analisis data, data preprocessing, visualisasi, dan Machine Learning.',
       'Mengerjakan proyek UKL Website Pemesanan Makanan Terjadwal dengan pendekatan Design Thinking.',
       'Aktif memimpin organisasi siswa serta mewakili sekolah dalam kompetisi nasional.',
     ],
-    tags: ['SIJA', 'AI Specialist', 'Data Science', 'UI/UX'],
+    tags: ['SIJA', 'AI Specialist', 'Data Science', 'Web Dev'],
     usePortraitPhoto: true,
     showcaseCaption: 'Ayska Eveline Ikbar',
     showcaseSubcaption: 'SMK Telkom Sidoarjo',

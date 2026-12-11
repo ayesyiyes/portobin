@@ -14,7 +14,7 @@ export function Footer() {
             Let&apos;s build something together
           </h3>
           <p className="pt-1 text-[14px] font-medium leading-5 text-[#66666e]">
-            Terbuka untuk kolaborasi Data Science, Machine Learning, &amp; UI/UX Design.
+            Terbuka untuk kolaborasi Data Science, Machine Learning, &amp; Web Development.
           </p>
         </div>
 
