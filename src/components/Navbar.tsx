@@ -192,9 +192,6 @@ export function Navbar({ onOpenResume }: NavbarProps) {
             className="inline-flex h-11 cursor-pointer items-center gap-2 rounded-full border border-[#e4e4e7] bg-white px-4 text-[14px] font-bold text-[#18181b] shadow-[0_1px_2px_rgba(0,0,0,0.08)] transition-colors hover:border-[#18181b]/30 hover:bg-[#fafafa]"
           >
             <span>Resume</span>
-            <span aria-hidden="true" className="text-[14px] leading-none">
-              ↗
-            </span>
           </motion.button>
         </div>
       </div>

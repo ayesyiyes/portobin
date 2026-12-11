@@ -64,7 +64,6 @@ export function FloatingAvatarMenu({ onOpenResume }: FloatingAvatarMenuProps) {
                   className="flex min-h-[42px] w-full cursor-pointer items-center justify-between rounded-[12px] px-3 text-left text-[13px] font-bold text-[#c82882] transition-colors hover:bg-[#fdf2f8]"
                 >
                   <span>Buka Resume</span>
-                  <span aria-hidden="true">↗</span>
                 </button>
               </li>
             </ul>

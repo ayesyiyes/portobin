@@ -1,6 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
-import { createPortal } from 'react-dom';
-import { AnimatePresence, motion } from 'framer-motion';
+import { useMemo, useState } from 'react';
+import { motion } from 'framer-motion';
 import {
   CERTIFICATIONS,
   PROJECTS,
@@ -9,7 +8,6 @@ import {
   type ProjectItem,
   type SkillItem,
 } from '../data/ayska';
-import { ImageLightbox, type LightboxImage } from './ImageLightbox';
 import folderHeaderSvg from '../assets/figma/folder-header.svg';
 import folderBackSvg from '../assets/figma/folder-back.svg';
 import folderFrontSvg from '../assets/figma/folder-front.svg';
@@ -22,10 +20,9 @@ export type FolderKey = 'projects' | 'skills' | 'certs';
 
 interface FeaturedFoldersProps {
   projects?: ProjectItem[];
+  skills?: SkillItem[];
   certifications?: CertificationItem[];
-  activeFolderModal: FolderKey | null;
   onOpenFolder: (folder: FolderKey) => void;
-  onCloseFolder: () => void;
 }
 
 interface FolderMeta {
@@ -38,10 +35,9 @@ interface FolderMeta {
 
 export function FeaturedFolders({
   projects = PROJECTS,
+  skills = SKILLS,
   certifications = CERTIFICATIONS,
-  activeFolderModal,
   onOpenFolder,
-  onCloseFolder,
 }: FeaturedFoldersProps) {
   const [hoveredKey, setHoveredKey] = useState<FolderKey | null>(null);
 
@@ -50,6 +46,19 @@ export function FeaturedFolders({
       projects.length > 0
         ? projects.slice(0, 3).map((p) => p.title)
         : ['Belum ada proyek dipublikasikan'];
+
+    const skillGroups = Array.from(new Set(skills.map((s) => s.group)));
+    const skillQuick =
+      skills.length > 0
+        ? skillGroups.slice(0, 3).map((grp) => {
+            const names = skills
+              .filter((s) => s.group === grp)
+              .slice(0, 2)
+              .map((s) => s.name)
+              .join(', ');
+            return `${grp}: ${names}`;
+          })
+        : ['Belum ada keahlian dipublikasikan'];
 
     const certQuick =
       certifications.length > 0
@@ -60,7 +69,7 @@ export function FeaturedFolders({
       {
         key: 'projects',
         title: 'Projects',
-        subtitle: 'Karya ML & Development',
+        subtitle: 'Karya ML & Web Development pilihan',
         iconMd: folderProjMdSvg,
         quickItems: projectQuick,
       },
@@ -69,11 +78,7 @@ export function FeaturedFolders({
         title: 'Skills & Stack',
         subtitle: 'Data Science, Web Development & Soft Skills',
         iconMd: folderBookMdSvg,
-        quickItems: [
-          'Python, Data Analysis & ML',
-          'Web Development & Database',
-          'Public Speaking & Teamwork',
-        ],
+        quickItems: skillQuick,
       },
       {
         key: 'certs',
@@ -83,7 +88,7 @@ export function FeaturedFolders({
         quickItems: certQuick,
       },
     ];
-  }, [projects, certifications]);
+  }, [projects, skills, certifications]);
 
   return (
     <section
@@ -158,11 +163,11 @@ export function FeaturedFolders({
                     : 'border-transparent bg-transparent shadow-none'
                 }`}
               >
-                {/* Interactive 3D Folder Button */}
+                {/* Interactive 3D Folder Button -> Opens Dedicated Page */}
                 <button
                   type="button"
                   onClick={() => onOpenFolder(folder.key)}
-                  aria-label={`Buka folder ${folder.title}: ${folder.subtitle}`}
+                  aria-label={`Buka halaman ${folder.title}: ${folder.subtitle}`}
                   className="w-full cursor-pointer text-left focus-visible:outline-none"
                 >
                   {/* Folder Stage Box matching node 1:148 (h-250px, subtle border & dot stage) */}
@@ -186,6 +191,7 @@ export function FeaturedFolders({
                       folderKey={folder.key}
                       isOpen={isHovered}
                       projects={projects}
+                      skills={skills}
                       certifications={certifications}
                     />
 
@@ -263,16 +269,6 @@ export function FeaturedFolders({
           })}
         </div>
       </div>
-
-      {/* Accessible Interactive Folder Inspector Modal */}
-      <FolderInspectorModal
-        folderKey={activeFolderModal}
-        projects={projects}
-        certifications={certifications}
-        folders={folders}
-        onClose={onCloseFolder}
-        onSwitchFolder={onOpenFolder}
-      />
     </section>
   );
 }
@@ -281,11 +277,7 @@ function ProjectPeekGraphic({ project }: { project: ProjectItem }) {
   if (project.imageUrl) {
     return (
       <div className="mt-1.5 flex-1 overflow-hidden rounded-[8px] border border-[#e4e4e7]/70 bg-[#fafafa]">
-        <img
-          src={project.imageUrl}
-          alt=""
-          className="h-full w-full object-cover"
-        />
+        <img src={project.imageUrl} alt="" className="h-full w-full object-cover" />
       </div>
     );
   }
@@ -339,27 +331,21 @@ function ProjectPeekGraphic({ project }: { project: ProjectItem }) {
   );
 }
 
-/**
- * Mini peeking browser/document cards inside each 3D Mac folder, matching
- * Figma angles (-8.5deg, -1.5deg, +3.5deg) and fanning upward on hover.
- */
 function FolderPeekCards({
   folderKey,
   isOpen,
   projects,
+  skills,
   certifications,
 }: {
   folderKey: FolderKey;
   isOpen: boolean;
   projects: ProjectItem[];
+  skills: SkillItem[];
   certifications: CertificationItem[];
 }) {
   if (folderKey === 'projects') {
-    const topThree = projects.slice(0, 3);
-    const p0 = topThree[0];
-    const p1 = topThree[1];
-    const p2 = topThree[2];
-
+    const [p0, p1, p2] = projects.slice(0, 3);
     return (
       <>
         {p0 && (
@@ -420,45 +406,55 @@ function FolderPeekCards({
   }
 
   if (folderKey === 'skills') {
+    const groups = Array.from(new Set(skills.map((s) => s.group)));
+    const g0 = groups[0] || 'Data & AI';
+    const g1 = groups[1] || 'Web Dev';
+    const g0Skills = skills.filter((s) => s.group === g0).slice(0, 2);
+    const g1Skills = skills.filter((s) => s.group === g1).slice(0, 2);
+
     return (
       <>
         <motion.div
           animate={
-            isOpen
-              ? { y: -24, x: -10, rotate: -10 }
-              : { y: 0, x: 0, rotate: -6 }
+            isOpen ? { y: -24, x: -10, rotate: -10 } : { y: 0, x: 0, rotate: -6 }
           }
           transition={{ type: 'spring', stiffness: 300, damping: 22 }}
           className="pointer-events-none absolute top-[54px] left-[10%] flex h-[146px] w-[156px] flex-col rounded-[12px] border border-[#e4e4e7] bg-white p-2.5 shadow-[0_8px_24px_rgba(0,0,0,0.07)]"
         >
-          <MiniWindowBar tag="Data" />
+          <MiniWindowBar tag={g0} />
           <div className="mt-2 space-y-1.5">
-            <span className="block rounded bg-[#fdf2f8] px-1.5 py-1 text-[9px] font-bold text-[#c82882]">
-              Python · ML · EDA
-            </span>
-            <span className="block rounded bg-[#f4f4f5] px-1.5 py-1 text-[8px] font-semibold text-[#3f3f46]">
-              Deep Learning (Basic)
-            </span>
+            {g0Skills.map((s, i) => (
+              <span
+                key={s.id}
+                className={`block truncate rounded px-1.5 py-1 text-[8.5px] font-bold ${
+                  i === 0 ? 'bg-[#fdf2f8] text-[#c82882]' : 'bg-[#f4f4f5] text-[#3f3f46]'
+                }`}
+              >
+                {s.name}
+              </span>
+            ))}
           </div>
         </motion.div>
 
         <motion.div
           animate={
-            isOpen
-              ? { y: -28, x: 10, rotate: 7 }
-              : { y: 0, x: 0, rotate: 4 }
+            isOpen ? { y: -28, x: 10, rotate: 7 } : { y: 0, x: 0, rotate: 4 }
           }
           transition={{ type: 'spring', stiffness: 300, damping: 22 }}
           className="pointer-events-none absolute top-[50px] right-[10%] flex h-[150px] w-[160px] flex-col rounded-[12px] border border-[#e4e4e7] bg-white p-2.5 shadow-[0_8px_24px_rgba(0,0,0,0.08)]"
         >
-          <MiniWindowBar tag="Web Dev" />
+          <MiniWindowBar tag={g1} />
           <div className="mt-2 space-y-1.5">
-            <span className="block rounded bg-[#fce7f3] px-1.5 py-1 text-[9px] font-bold text-[#c82882]">
-              Web Development · Frontend
-            </span>
-            <span className="block rounded bg-[#f4f4f5] px-1.5 py-1 text-[8px] font-semibold text-[#3f3f46]">
-              MySQL · Public Speaking
-            </span>
+            {g1Skills.map((s, i) => (
+              <span
+                key={s.id}
+                className={`block truncate rounded px-1.5 py-1 text-[8.5px] font-bold ${
+                  i === 0 ? 'bg-[#fce7f3] text-[#c82882]' : 'bg-[#f4f4f5] text-[#3f3f46]'
+                }`}
+              >
+                {s.name}
+              </span>
+            ))}
           </div>
         </motion.div>
       </>
@@ -532,468 +528,6 @@ function MiniWindowBar({ tag }: { tag: string }) {
       <span className="max-w-[78px] truncate rounded bg-[#f4f4f5] px-1.5 py-[1px] text-[7.5px] font-bold text-[#3f3f46]">
         {tag}
       </span>
-    </div>
-  );
-}
-
-function FolderInspectorModal({
-  folderKey,
-  projects,
-  certifications,
-  folders,
-  onClose,
-  onSwitchFolder,
-}: {
-  folderKey: FolderKey | null;
-  projects: ProjectItem[];
-  certifications: CertificationItem[];
-  folders: FolderMeta[];
-  onClose: () => void;
-  onSwitchFolder: (folder: FolderKey) => void;
-}) {
-  const [searchQuery, setSearchQuery] = useState('');
-  const [skillFilter, setSkillFilter] = useState<'Semua' | SkillItem['group']>('Semua');
-  const [lightboxImage, setLightboxImage] = useState<LightboxImage | null>(null);
-
-  useEffect(() => {
-    setSearchQuery('');
-    setSkillFilter('Semua');
-  }, [folderKey]);
-
-  useEffect(() => {
-    if (!folderKey) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape' && !lightboxImage) onClose();
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => {
-      document.body.style.overflow = prevOverflow;
-      window.removeEventListener('keydown', onKeyDown);
-    };
-  }, [folderKey, lightboxImage, onClose]);
-
-  const query = searchQuery.trim().toLowerCase();
-
-  const filteredProjects: ProjectItem[] = projects.filter(
-    (p) =>
-      !query ||
-      p.title.toLowerCase().includes(query) ||
-      p.summary.toLowerCase().includes(query) ||
-      p.tags.some((t) => t.toLowerCase().includes(query))
-  );
-
-  const filteredSkills: SkillItem[] = SKILLS.filter((s) => {
-    const matchesGroup = skillFilter === 'Semua' || s.group === skillFilter;
-    const matchesQuery =
-      !query ||
-      s.name.toLowerCase().includes(query) ||
-      s.group.toLowerCase().includes(query) ||
-      s.level.toLowerCase().includes(query);
-    return matchesGroup && matchesQuery;
-  });
-
-  const filteredCerts: CertificationItem[] = certifications.filter(
-    (c) =>
-      !query ||
-      c.title.toLowerCase().includes(query) ||
-      c.issuer.toLowerCase().includes(query) ||
-      c.description.toLowerCase().includes(query)
-  );
-
-  if (typeof document === 'undefined') return null;
-
-  return (
-    <>
-      {createPortal(
-        <AnimatePresence>
-          {folderKey && (
-            <motion.div
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="folder-modal-title"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={onClose}
-              className="fixed inset-0 z-[100] flex items-center justify-center bg-black/45 p-4 backdrop-blur-[3px]"
-            >
-              <motion.div
-                initial={{ opacity: 0, y: 24, scale: 0.96 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: 16, scale: 0.96 }}
-                transition={{ type: 'spring', stiffness: 360, damping: 28 }}
-                onClick={(e) => e.stopPropagation()}
-                className="flex max-h-[86dvh] w-full max-w-[780px] flex-col overflow-hidden rounded-[24px] border border-[#e4e4e7] bg-white shadow-[0_24px_64px_rgba(0,0,0,0.22)]"
-              >
-                {/* Window Top Bar */}
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#e4e4e7] bg-[#f7f7f5] px-5 py-4">
-                  <div className="flex items-center gap-3">
-                    <div className="flex items-center gap-1.5" aria-hidden="true">
-                      <span className="h-3 w-3 rounded-full bg-[#ff6467]" />
-                      <span className="h-3 w-3 rounded-full bg-[#ffb900]" />
-                      <span className="h-3 w-3 rounded-full bg-[#00d492]" />
-                    </div>
-                    <h3
-                      id="folder-modal-title"
-                      className="text-[16px] font-bold tracking-[-0.3px] text-[#18181b]"
-                    >
-                      {folderKey === 'projects'
-                        ? 'Folder: Projects'
-                        : folderKey === 'skills'
-                          ? 'Folder: Skills & Stack'
-                          : 'Folder: Certs & Roles'}
-                    </h3>
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={onClose}
-                    aria-label="Tutup jendela folder"
-                    className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[#deded9] bg-white text-[15px] font-bold text-[#18181b] transition-colors hover:bg-[#18181b] hover:text-white"
-                  >
-                    ✕
-                  </button>
-                </div>
-
-                {/* Folder Switcher Tabs & Search Input */}
-                <div className="flex flex-col gap-3 border-b border-[#e4e4e7] px-5 py-3.5 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="flex flex-wrap gap-2" role="tablist" aria-label="Pilih folder">
-                    {folders.map((tab) => (
-                      <button
-                        key={tab.key}
-                        type="button"
-                        role="tab"
-                        aria-selected={folderKey === tab.key}
-                        onClick={() => onSwitchFolder(tab.key)}
-                        className={`min-h-[40px] cursor-pointer rounded-full px-3.5 text-[13px] font-bold transition-colors ${
-                          folderKey === tab.key
-                            ? 'bg-[#c82882] text-white'
-                            : 'border border-[#e4e4e7] bg-white text-[#52525c] hover:text-[#18181b]'
-                        }`}
-                      >
-                        {tab.title}
-                      </button>
-                    ))}
-                  </div>
-
-                  <label className="relative block w-full sm:w-[220px]">
-                    <span className="sr-only">Cari isi folder</span>
-                    <input
-                      type="search"
-                      value={searchQuery}
-                      onChange={(e) => setSearchQuery(e.target.value)}
-                      placeholder="Cari item..."
-                      className="h-10 w-full rounded-full border border-[#deded9] bg-[#fafafa] px-3.5 text-[13px] font-medium text-[#18181b] placeholder:text-[#66666e] focus:border-[#ec4899] focus:bg-white focus:outline-none"
-                    />
-                  </label>
-                </div>
-
-                {/* Scrollable Body */}
-                <div className="flex-1 overflow-y-auto p-5">
-                  {folderKey === 'projects' && (
-                    <div className="space-y-4">
-                      {filteredProjects.length === 0 ? (
-                        <EmptySearchState
-                          query={searchQuery}
-                          onReset={() => setSearchQuery('')}
-                        />
-                      ) : (
-                        filteredProjects.map((project) => (
-                          <div
-                            key={project.id}
-                            className="overflow-hidden rounded-[18px] border border-[#e4e4e7] bg-[#fafafa] p-5"
-                          >
-                            {project.imageUrl && (
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setLightboxImage({
-                                    src: project.imageUrl!,
-                                    alt: project.imageAlt || project.title,
-                                    title: project.title,
-                                    subtitle: `${project.category} · ${project.date}`,
-                                  })
-                                }
-                                aria-label={`Perbesar gambar proyek ${project.title}`}
-                                className="group relative mb-4 block aspect-[16/10] w-full cursor-pointer overflow-hidden rounded-[14px] border border-[#e4e4e7] bg-white"
-                              >
-                                <img
-                                  src={project.imageUrl}
-                                  alt={project.imageAlt || project.title}
-                                  loading="lazy"
-                                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
-                                />
-                                <span className="pointer-events-none absolute right-3 bottom-3 rounded-full bg-[#18181b]/80 px-3 py-1 text-[11px] font-bold text-white backdrop-blur-xs">
-                                  Klik untuk perbesar
-                                </span>
-                              </button>
-                            )}
-
-                            <div className="flex flex-wrap items-center justify-between gap-2">
-                              <span
-                                className="inline-flex rounded-full px-3 py-1 text-[11px] font-bold"
-                                style={{
-                                  backgroundColor: project.accentBg,
-                                  color: project.accentColor,
-                                }}
-                              >
-                                {project.category}
-                              </span>
-                              <span className="font-mono text-[12px] font-bold text-[#66666e]">
-                                {project.date}
-                              </span>
-                            </div>
-                            <h4 className="mt-2.5 text-[19px] font-bold tracking-[-0.4px] text-[#18181b]">
-                              {project.title}
-                            </h4>
-                            <p className="mt-2 text-[14px] leading-relaxed text-[#52525c]">
-                              {project.summary}
-                            </p>
-                            {project.highlights.length > 0 && (
-                              <ul className="mt-3 list-disc space-y-1 pl-5 text-[13px] text-[#3f3f46]">
-                                {project.highlights.map((h) => (
-                                  <li key={h}>{h}</li>
-                                ))}
-                              </ul>
-                            )}
-                            <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
-                              <div className="flex flex-wrap gap-1.5">
-                                {project.tags.map((tag) => (
-                                  <span
-                                    key={tag}
-                                    className="rounded-md border border-[#e4e4e7] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#3f3f46]"
-                                  >
-                                    {tag}
-                                  </span>
-                                ))}
-                              </div>
-
-                              <div className="flex flex-wrap items-center gap-2">
-                                {project.demoUrl && (
-                                  <a
-                                    href={project.demoUrl}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    className="inline-flex min-h-[36px] items-center rounded-full bg-[#c82882] px-3.5 text-[12px] font-bold text-white transition-colors hover:bg-[#ec4899]"
-                                  >
-                                    Lihat Demo ↗
-                                  </a>
-                                )}
-                                {project.repoUrl && (
-                                  <a
-                                    href={project.repoUrl}
-                                    target="_blank"
-                                    rel="noreferrer"
-                                    className="inline-flex min-h-[36px] items-center rounded-full border border-[#d4d4d8] bg-white px-3.5 text-[12px] font-bold text-[#18181b] transition-colors hover:border-[#18181b]"
-                                  >
-                                    Repository ↗
-                                  </a>
-                                )}
-                                {!project.demoUrl && !project.repoUrl && project.statusNote && (
-                                  <span className="text-[12px] font-semibold text-[#66666e]">
-                                    {project.statusNote}
-                                  </span>
-                                )}
-                              </div>
-                            </div>
-                          </div>
-                        ))
-                      )}
-                    </div>
-                  )}
-
-                  {folderKey === 'skills' && (
-                    <div>
-                      <div className="mb-4 flex flex-wrap gap-2">
-                        {(['Semua', 'Data & AI', 'Web Development', 'Database', 'Soft Skills'] as const).map(
-                          (grp) => (
-                            <button
-                              key={grp}
-                              type="button"
-                              onClick={() => setSkillFilter(grp)}
-                              className={`min-h-[38px] cursor-pointer rounded-full px-3 text-[12px] font-bold transition-colors ${
-                                skillFilter === grp
-                                  ? 'bg-[#18181b] text-white'
-                                  : 'border border-[#e4e4e7] bg-white text-[#52525c] hover:text-[#18181b]'
-                              }`}
-                            >
-                              {grp}
-                            </button>
-                          )
-                        )}
-                      </div>
-
-                      {filteredSkills.length === 0 ? (
-                        <EmptySearchState
-                          query={searchQuery}
-                          onReset={() => {
-                            setSearchQuery('');
-                            setSkillFilter('Semua');
-                          }}
-                        />
-                      ) : (
-                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                          {filteredSkills.map((skill) => (
-                            <div
-                              key={skill.name}
-                              className="flex items-center justify-between gap-3 rounded-[14px] border border-[#e4e4e7] bg-[#fafafa] px-4 py-3.5"
-                            >
-                              <div>
-                                <p className="text-[14px] font-bold text-[#18181b]">{skill.name}</p>
-                                <p className="text-[12px] font-medium text-[#66666e]">
-                                  {skill.group}
-                                </p>
-                              </div>
-                              <span
-                                className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold ${
-                                  skill.level === 'Intermediate'
-                                    ? 'bg-[#fdf2f8] text-[#c82882]'
-                                    : 'bg-[#f4f4f5] text-[#52525c]'
-                                }`}
-                              >
-                                {skill.level}
-                              </span>
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                  )}
-
-                  {folderKey === 'certs' && (
-                    <div className="space-y-3">
-                      {filteredCerts.length === 0 ? (
-                        <EmptySearchState
-                          query={searchQuery}
-                          onReset={() => setSearchQuery('')}
-                        />
-                      ) : (
-                        filteredCerts.map((cert) => (
-                          <div
-                            key={cert.id}
-                            className="flex flex-col gap-4 rounded-[16px] border border-[#e4e4e7] bg-[#fafafa] p-4 sm:flex-row sm:items-start"
-                          >
-                            {cert.imageUrl && (
-                              <button
-                                type="button"
-                                onClick={() =>
-                                  setLightboxImage({
-                                    src: cert.imageUrl!,
-                                    alt: cert.imageAlt || cert.title,
-                                    title: cert.title,
-                                    subtitle: `${cert.issuer} · ${cert.date}`,
-                                  })
-                                }
-                                aria-label={`Lihat sertifikat ${cert.title}`}
-                                className="group relative aspect-[4/3] w-full shrink-0 cursor-pointer overflow-hidden rounded-[12px] border border-[#e4e4e7] bg-white sm:w-[160px]"
-                              >
-                                <img
-                                  src={cert.imageUrl}
-                                  alt={cert.imageAlt || cert.title}
-                                  loading="lazy"
-                                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                                />
-                                <span className="pointer-events-none absolute right-2 bottom-2 rounded-full bg-[#18181b]/80 px-2 py-0.5 text-[10px] font-bold text-white">
-                                  Perbesar
-                                </span>
-                              </button>
-                            )}
-
-                            <div className="min-w-0 flex-1">
-                              <div className="flex flex-wrap items-center justify-between gap-2">
-                                <span className="rounded-full border border-[#e4e4e7] bg-white px-2.5 py-0.5 text-[11px] font-bold text-[#c82882]">
-                                  {cert.category}
-                                </span>
-                                <span className="font-mono text-[11px] font-bold text-[#66666e]">
-                                  {cert.date}
-                                </span>
-                              </div>
-                              <h4 className="mt-2 text-[16px] font-bold text-[#18181b]">
-                                {cert.title}
-                              </h4>
-                              <p className="text-[13px] font-semibold text-[#52525c]">
-                                {cert.issuer}
-                              </p>
-                              <p className="mt-1.5 text-[13px] leading-relaxed text-[#52525c]">
-                                {cert.description}
-                              </p>
-
-                              {(cert.imageUrl || cert.credentialUrl) && (
-                                <div className="mt-3 flex flex-wrap items-center gap-2">
-                                  {cert.imageUrl && (
-                                    <button
-                                      type="button"
-                                      onClick={() =>
-                                        setLightboxImage({
-                                          src: cert.imageUrl!,
-                                          alt: cert.imageAlt || cert.title,
-                                          title: cert.title,
-                                          subtitle: `${cert.issuer} · ${cert.date}`,
-                                        })
-                                      }
-                                      className="inline-flex min-h-[36px] cursor-pointer items-center rounded-full border border-[#f9a8d4] bg-[#fdf2f8] px-3 text-[12px] font-bold text-[#c82882] transition-colors hover:bg-[#fce7f3]"
-                                    >
-                                      Lihat Sertifikat
-                                    </button>
-                                  )}
-                                  {cert.credentialUrl && (
-                                    <a
-                                      href={cert.credentialUrl}
-                                      target="_blank"
-                                      rel="noreferrer"
-                                      className="inline-flex min-h-[36px] items-center rounded-full border border-[#d4d4d8] bg-white px-3 text-[12px] font-bold text-[#18181b] transition-colors hover:border-[#18181b]"
-                                    >
-                                      Verifikasi Kredensial ↗
-                                    </a>
-                                  )}
-                                </div>
-                              )}
-                            </div>
-                          </div>
-                        ))
-                      )}
-                    </div>
-                  )}
-                </div>
-              </motion.div>
-            </motion.div>
-          )}
-        </AnimatePresence>,
-        document.body
-      )}
-      <ImageLightbox image={lightboxImage} onClose={() => setLightboxImage(null)} />
-    </>
-  );
-}
-
-function EmptySearchState({
-  query,
-  onReset,
-}: {
-  query: string;
-  onReset: () => void;
-}) {
-  return (
-    <div className="flex flex-col items-center justify-center rounded-[16px] border border-dashed border-[#deded9] bg-[#fafafa] px-6 py-10 text-center">
-      <p className="text-[15px] font-bold text-[#18181b]">
-        {query ? `Tidak ada hasil untuk "${query}"` : 'Belum ada item yang ditampilkan'}
-      </p>
-      <p className="mt-1 text-[13px] text-[#66666e]">
-        {query
-          ? 'Coba kata kunci lain atau reset filter untuk melihat semua isi folder.'
-          : 'Data dapat ditambahkan melalui halaman Admin.'}
-      </p>
-      {query && (
-        <button
-          type="button"
-          onClick={onReset}
-          className="mt-4 min-h-[40px] cursor-pointer rounded-full bg-[#18181b] px-4 text-[13px] font-bold text-white hover:bg-[#ec4899]"
-        >
-          Reset pencarian
-        </button>
-      )}
     </div>
   );
 }

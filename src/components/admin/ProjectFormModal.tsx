@@ -17,7 +17,7 @@ interface ProjectFormModalProps {
   onAuthExpired: () => void;
 }
 
-const CATEGORIES: ProjectCategory[] = ['ML', 'UI/UX', 'Product', 'Web', 'Data'];
+const CATEGORIES: ProjectCategory[] = ['Web', 'ML', 'Data', 'Product', 'UI/UX'];
 const PREVIEW_TYPES: Array<{ value: ProjectPreviewType; label: string }> = [
   { value: 'ml', label: 'Grafik Data / ML' },
   { value: 'food', label: 'Wireframe Aplikasi' },
@@ -80,7 +80,7 @@ export function ProjectFormModal({
     } else {
       setTitle('');
       setShortTitle('');
-      setCategory('ML');
+      setCategory('Web');
       setDate('');
       setSummary('');
       setHighlights(['']);

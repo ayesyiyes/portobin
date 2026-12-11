@@ -1,9 +1,11 @@
 import { motion } from 'framer-motion';
-import { AYSKA_PROFILE } from '../data/ayska';
+import { AYSKA_PROFILE, DEFAULT_PROFILE } from '../data/ayska';
+import type { ProfileConfig } from '../types/portfolio';
 import iconUserSvg from '../assets/figma/icon-user.svg';
 import cursorBlueSmSvg from '../assets/figma/cursor-blue-sm.svg';
 
 interface AboutSectionProps {
+  profile?: ProfileConfig;
   aboutImageUrl?: string;
   aboutImageAlt?: string;
   aboutCaption?: string;
@@ -11,6 +13,7 @@ interface AboutSectionProps {
 }
 
 export function AboutSection({
+  profile = DEFAULT_PROFILE,
   aboutImageUrl = AYSKA_PROFILE.photoUrl,
   aboutImageAlt = 'Potret Ayska Eveline Ikbar',
   aboutCaption = 'Ayska Eveline · SIJA',
@@ -90,25 +93,25 @@ export function AboutSection({
                   <dt className="font-mono text-[10px] font-bold uppercase tracking-[0.6px] text-[#66666e]">
                     Sekolah
                   </dt>
-                  <dd className="mt-0.5 font-bold text-[#18181b]">{AYSKA_PROFILE.school}</dd>
+                  <dd className="mt-0.5 font-bold text-[#18181b]">{profile.school}</dd>
                 </div>
                 <div>
                   <dt className="font-mono text-[10px] font-bold uppercase tracking-[0.6px] text-[#66666e]">
                     Bahasa
                   </dt>
-                  <dd className="mt-0.5 font-bold text-[#18181b]">{AYSKA_PROFILE.languages}</dd>
+                  <dd className="mt-0.5 font-bold text-[#18181b]">{profile.languages}</dd>
                 </div>
                 <div>
                   <dt className="font-mono text-[10px] font-bold uppercase tracking-[0.6px] text-[#66666e]">
                     Domisili
                   </dt>
-                  <dd className="mt-0.5 font-bold text-[#18181b]">{AYSKA_PROFILE.city}</dd>
+                  <dd className="mt-0.5 font-bold text-[#18181b]">{profile.city}</dd>
                 </div>
                 <div>
                   <dt className="font-mono text-[10px] font-bold uppercase tracking-[0.6px] text-[#66666e]">
                     Peran 2026
                   </dt>
-                  <dd className="mt-0.5 font-bold text-[#18181b]">Ketua OSIS</dd>
+                  <dd className="mt-0.5 font-bold text-[#18181b]">{profile.currentRole2026}</dd>
                 </div>
               </dl>
             </div>
@@ -159,7 +162,7 @@ export function AboutSection({
                     className="-mr-1 -mt-2 h-4 w-4 -rotate-28"
                   />
                   <span className="rounded-full bg-[#f472b6] px-2 py-[3px] font-sans text-[10px] font-bold leading-none tracking-normal text-[#18181b] shadow-xs">
-                    {AYSKA_PROFILE.shortName}
+                    {profile.shortName}
                   </span>
                 </span>
               </span>
@@ -167,7 +170,7 @@ export function AboutSection({
             </h3>
 
             <p className="mt-7 text-[16px] font-medium leading-[1.68] text-[#52525c] sm:text-[18px]">
-              {AYSKA_PROFILE.aboutBio}
+              {profile.aboutBio}
             </p>
 
             {/* Bottom-right Caveat scroll cue matching node 1:412 */}

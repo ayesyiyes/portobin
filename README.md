@@ -20,7 +20,7 @@ Dibangun dengan antarmuka interaktif bergaya kanvas desain (kotak seleksi, jalur
 - **Featured Folders (3D)**: tiga folder interaktif (`Projects`, `Skills & Stack`, `Certs & Roles`) dengan animasi kartu pratinjau mengembang, dilengkapi jendela inspektor dengan tab, pencarian, filter keahlian, dan empty state.
 - **Recent Experience & Timeline**: kartu sorotan interaktif dengan modal detail dan strip timeline horizontal untuk seluruh riwayat pendidikan, sertifikasi, prestasi, serta organisasi.
 - **Interactive Catch-Me Contact**: arena avatar yang menghindar saat kursor mendekat atau disentuh di layar sentuh, kartu kontak dengan tombol salin satu klik untuk email dan nomor WhatsApp.
-- **Resume Modal Siap Cetak**: tombol `Resume ↗` di navbar dan menu avatar melayang membuka ringkasan CV yang dapat langsung dicetak atau disimpan sebagai PDF.
+- **Resume Modal Siap Cetak**: tombol `Resume` di navbar dan menu avatar melayang membuka ringkasan CV yang dapat langsung dicetak atau disimpan sebagai PDF.
 - **Halaman Admin CMS (`/admin`)**: panel terproteksi sesi `HttpOnly` untuk mengelola Proyek, Sertifikasi/Prestasi/Organisasi, serta Foto Hero & Foto About secara terpisah, lengkap dengan editor gambar interaktif (crop, zoom, geser posisi, putar 90°) dan upload otomatis ke Vercel Blob.
 
 ## Struktur Proyek

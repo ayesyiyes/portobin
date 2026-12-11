@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { AYSKA_PROFILE } from '../data/ayska';
+import { AYSKA_PROFILE, DEFAULT_PROFILE } from '../data/ayska';
+import type { ProfileConfig } from '../types/portfolio';
 import cursorBlueSvg from '../assets/figma/cursor-blue.svg';
 import chipCodeSvg from '../assets/figma/chip-code.svg';
 import chipProductSvg from '../assets/figma/chip-product.svg';
@@ -8,6 +9,7 @@ import chipMlSvg from '../assets/figma/chip-ml.svg';
 import chipTechSvg from '../assets/figma/chip-tech.svg';
 
 interface HeroProps {
+  profile?: ProfileConfig;
   heroImageUrl?: string;
   heroImageAlt?: string;
   mediaReady?: boolean;
@@ -48,6 +50,7 @@ const FLAME_COLORS = ['#ff6b35', '#ff9f1c', '#ec4899', '#fb7185', '#facc15'];
 const COPY_COLORS = ['#ec4899', '#f472b6', '#f9a8d4', '#c82882'];
 
 export function Hero({
+  profile = DEFAULT_PROFILE,
   heroImageUrl = AYSKA_PROFILE.photoUrl,
   heroImageAlt = 'Foto Ayska Eveline Ikbar, siswi SMK Telkom Sidoarjo',
   mediaReady = true,
@@ -410,7 +413,7 @@ export function Hero({
                       />
                     )}
                     <span className="font-sans text-[13px] font-extrabold leading-none tracking-normal text-[#18181b]">
-                      {AYSKA_PROFILE.shortName}
+                      {profile.shortName}
                     </span>
                   </span>
                 </motion.span>
@@ -420,8 +423,7 @@ export function Hero({
             </h1>
 
             <p className="mt-5 max-w-[520px] text-[15px] font-medium leading-relaxed text-[#52525c] sm:text-[16px]">
-              {AYSKA_PROFILE.fullName}, siswi {AYSKA_PROFILE.school} ({AYSKA_PROFILE.track}).
-              Fokus pada Data Science, Machine Learning, dan Web Development.
+              {profile.heroSummary}
             </p>
           </motion.div>
         </div>

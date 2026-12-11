@@ -1,34 +1,24 @@
 import type {
   CertificationItem,
+  CvConfig,
+  ExperienceItem,
+  ProfileConfig,
   ProjectItem,
   SiteMediaConfig,
+  SkillItem,
 } from '../types/portfolio';
 
-export type { CertificationItem, ProjectItem, SiteMediaConfig };
+export type {
+  CertificationItem,
+  CvConfig,
+  ExperienceItem,
+  ProfileConfig,
+  ProjectItem,
+  SiteMediaConfig,
+  SkillItem,
+};
 
-export interface SkillItem {
-  name: string;
-  level: 'Intermediate' | 'Basic';
-  group: 'Data & AI' | 'Web Development' | 'Database' | 'Soft Skills';
-}
-
-export interface ExperienceItem {
-  id: string;
-  period: string;
-  shortPeriod: string;
-  role: string;
-  organization: string;
-  location: string;
-  cardBg: string;
-  badgeText: string;
-  badgeBg: string;
-  about: string;
-  details: string[];
-  tags: string[];
-  usePortraitPhoto?: boolean;
-  showcaseCaption: string;
-  showcaseSubcaption: string;
-}
+const SEED_TIMESTAMP = '2026-01-01T00:00:00.000Z';
 
 export const AYSKA_PROFILE = {
   firstName: 'ayska',
@@ -42,6 +32,7 @@ export const AYSKA_PROFILE = {
   languages: 'Indonesia & English',
   location: 'Taman Sidorejo Blok M26, Krian, Sidoarjo',
   city: 'Krian, Sidoarjo',
+  currentRole2026: 'Ketua OSIS',
   email: 'aiskaku@gmail.com',
   phoneDisplay: '0851-4389-8545',
   phoneRaw: '085143898545',
@@ -50,11 +41,43 @@ export const AYSKA_PROFILE = {
   instagramUrl: 'https://www.instagram.com/4ysell__111/',
   instagramHandle: '@4ysell__111',
   photoUrl: '/ayska.jpg',
+  heroSummary:
+    'Ayska Eveline Ikbar, siswi SMK Telkom Sidoarjo (AI Specialist Track). Fokus pada Data Science, Machine Learning, dan Web Development.',
   aboutBio:
     'Saya merupakan siswi SMK Telkom Sidoarjo jurusan Sistem Informasi (SIJA) dengan peminatan AI Specialist yang memiliki minat di bidang Data Science, Artificial Intelligence, serta Web Development. Memiliki pemahaman dasar Machine Learning dan Deep Learning, serta kemampuan dalam pengembangan Web Development untuk membangun produk digital yang terukur, responsif, dan nyaman digunakan. Saya juga terbiasa berkomunikasi, bekerja dalam tim, dan percaya diri dalam public speaking.',
+  footerTagline:
+    'Terbuka untuk kolaborasi Data Science, Machine Learning, & Web Development.',
 };
 
-const SEED_TIMESTAMP = '2026-01-01T00:00:00.000Z';
+export const DEFAULT_PROFILE: ProfileConfig = {
+  fullName: AYSKA_PROFILE.fullName,
+  shortName: AYSKA_PROFILE.shortName,
+  role: AYSKA_PROFILE.role,
+  school: AYSKA_PROFILE.school,
+  major: AYSKA_PROFILE.major,
+  track: AYSKA_PROFILE.track,
+  languages: AYSKA_PROFILE.languages,
+  city: AYSKA_PROFILE.city,
+  currentRole2026: AYSKA_PROFILE.currentRole2026,
+  email: AYSKA_PROFILE.email,
+  phoneDisplay: AYSKA_PROFILE.phoneDisplay,
+  phoneRaw: AYSKA_PROFILE.phoneRaw,
+  whatsappUrl: AYSKA_PROFILE.whatsappUrl,
+  linkedinUrl: AYSKA_PROFILE.linkedinUrl,
+  instagramUrl: AYSKA_PROFILE.instagramUrl,
+  instagramHandle: AYSKA_PROFILE.instagramHandle,
+  heroSummary: AYSKA_PROFILE.heroSummary,
+  aboutBio: AYSKA_PROFILE.aboutBio,
+  footerTagline: AYSKA_PROFILE.footerTagline,
+  updatedAt: SEED_TIMESTAMP,
+};
+
+export const DEFAULT_CV: CvConfig = {
+  url: null,
+  fileName: null,
+  mimeType: null,
+  updatedAt: null,
+};
 
 export const DEFAULT_SITE_MEDIA: SiteMediaConfig = {
   heroImageUrl: '/ayska.jpg',
@@ -96,20 +119,20 @@ export const PROJECTS: ProjectItem[] = [
     id: 'scheduled-food-order',
     title: 'Website Pemesanan Makanan Terjadwal',
     shortTitle: 'Pemesanan Makanan',
-    category: 'UI/UX',
+    category: 'Web',
     date: 'Juni 2025',
     summary:
-      'Proyek UKL: perancangan website pemesanan makanan terjadwal dengan pendekatan Design Thinking, mencakup UX research, UI design di Figma, flowchart sistem, ERD, dan desain database.',
+      'Proyek UKL: perancangan dan pengembangan website pemesanan makanan terjadwal, mencakup alur pengguna, antarmuka web responsif, flowchart sistem, ERD, dan desain database MySQL.',
     highlights: [
-      'Riset pengguna dan pemetaan user journey menggunakan tahapan Design Thinking.',
-      'Pembuatan wireframe hingga high-fidelity UI prototype di Figma.',
+      'Pemetaan alur pengguna dan kebutuhan fitur pemesanan makanan terjadwal.',
+      'Implementasi tampilan website responsif dan nyaman digunakan di berbagai layar.',
       'Penyusunan flowchart alur pemesanan, Entity Relationship Diagram (ERD), dan struktur MySQL.',
     ],
-    tags: ['UI/UX Design', 'Figma', 'Design Thinking', 'ERD & MySQL'],
+    tags: ['Web Development', 'HTML & CSS', 'ERD & MySQL', 'Responsive Web'],
     accentBg: '#fce7f3',
     accentColor: '#c82882',
     previewType: 'food',
-    statusNote: 'Link prototype Figma segera tersedia',
+    statusNote: 'Link demo website segera tersedia',
     imageUrl: null,
     imageAlt: 'Pratinjau proyek Website Pemesanan Makanan Terjadwal',
     demoUrl: null,
@@ -125,13 +148,13 @@ export const PROJECTS: ProjectItem[] = [
     category: 'Product',
     date: 'Oktober 2025',
     summary:
-      'Konsep aplikasi kustomisasi batik yang meraih Juara 1 Nasional Business Plan Competition pada ajang Insys Fest 5.0. Berperan sebagai UI Designer dalam tim.',
+      'Konsep aplikasi kustomisasi batik yang meraih Juara 1 Nasional Business Plan Competition pada ajang Insys Fest 5.0.',
     highlights: [
       'Merancang antarmuka pemilihan motif, warna, dan pratinjau kain batik yang mudah dipahami.',
       'Menyelaraskan tampilan visual produk dengan strategi model bisnis tim saat presentasi nasional.',
       'Meraih peringkat Juara 1 Nasional Business Plan Competition Insys Fest 5.0.',
     ],
-    tags: ['UI Design', 'Figma', 'Business Plan', 'Juara 1 Nasional'],
+    tags: ['Product Concept', 'Web App', 'Business Plan', 'Juara 1 Nasional'],
     accentBg: '#fae8ff',
     accentColor: '#a21caf',
     previewType: 'batik',
@@ -147,16 +170,106 @@ export const PROJECTS: ProjectItem[] = [
 ];
 
 export const SKILLS: SkillItem[] = [
-  { name: 'Python (Data Analysis & ML)', level: 'Intermediate', group: 'Data & AI' },
-  { name: 'Data Preprocessing & Visualization', level: 'Intermediate', group: 'Data & AI' },
-  { name: 'Machine Learning', level: 'Intermediate', group: 'Data & AI' },
-  { name: 'Deep Learning', level: 'Basic', group: 'Data & AI' },
-  { name: 'Web Development (HTML, CSS, JS)', level: 'Intermediate', group: 'Web Development' },
-  { name: 'Frontend & Responsive Web', level: 'Intermediate', group: 'Web Development' },
-  { name: 'MySQL', level: 'Intermediate', group: 'Database' },
-  { name: 'Problem Solving & Analytical Thinking', level: 'Intermediate', group: 'Soft Skills' },
-  { name: 'Communication & Public Speaking', level: 'Intermediate', group: 'Soft Skills' },
-  { name: 'Teamwork & Collaboration', level: 'Intermediate', group: 'Soft Skills' },
+  {
+    id: 'python-ml',
+    name: 'Python (Data Analysis & ML)',
+    level: 'Intermediate',
+    group: 'Data & AI',
+    description: 'Pengolahan data, analisis eksploratif, dan pemodelan Machine Learning menggunakan ekosistem Python.',
+    isPublished: true,
+    sortOrder: 0,
+    updatedAt: SEED_TIMESTAMP,
+  },
+  {
+    id: 'data-preprocessing',
+    name: 'Data Preprocessing & Visualization',
+    level: 'Intermediate',
+    group: 'Data & AI',
+    description: 'Pembersihan dataset, penanganan missing value, rekayasa fitur, serta visualisasi tren data.',
+    isPublished: true,
+    sortOrder: 1,
+    updatedAt: SEED_TIMESTAMP,
+  },
+  {
+    id: 'machine-learning',
+    name: 'Machine Learning',
+    level: 'Intermediate',
+    group: 'Data & AI',
+    description: 'Pelatihan, validasi, dan evaluasi akurasi model klasifikasi maupun regresi.',
+    isPublished: true,
+    sortOrder: 2,
+    updatedAt: SEED_TIMESTAMP,
+  },
+  {
+    id: 'deep-learning',
+    name: 'Deep Learning',
+    level: 'Basic',
+    group: 'Data & AI',
+    description: 'Pemahaman dasar jaringan saraf tiruan dan konsep penerapan AI modern.',
+    isPublished: true,
+    sortOrder: 3,
+    updatedAt: SEED_TIMESTAMP,
+  },
+  {
+    id: 'web-dev-core',
+    name: 'Web Development (HTML, CSS, JS)',
+    level: 'Intermediate',
+    group: 'Web Development',
+    description: 'Membangun struktur halaman web modern, styling responsif, serta interaksi JavaScript.',
+    isPublished: true,
+    sortOrder: 4,
+    updatedAt: SEED_TIMESTAMP,
+  },
+  {
+    id: 'frontend-responsive',
+    name: 'Frontend & Responsive Web',
+    level: 'Intermediate',
+    group: 'Web Development',
+    description: 'Merancang layout antarmuka web yang rapi dan nyaman di layar HP, tablet, maupun desktop.',
+    isPublished: true,
+    sortOrder: 5,
+    updatedAt: SEED_TIMESTAMP,
+  },
+  {
+    id: 'mysql-database',
+    name: 'MySQL',
+    level: 'Intermediate',
+    group: 'Database',
+    description: 'Perancangan relasi tabel (ERD), query SQL, dan pengelolaan basis data relasional.',
+    isPublished: true,
+    sortOrder: 6,
+    updatedAt: SEED_TIMESTAMP,
+  },
+  {
+    id: 'problem-solving',
+    name: 'Problem Solving & Analytical Thinking',
+    level: 'Intermediate',
+    group: 'Soft Skills',
+    description: 'Memecah masalah teknis dan organisasi menjadi langkah solusi yang terstruktur.',
+    isPublished: true,
+    sortOrder: 7,
+    updatedAt: SEED_TIMESTAMP,
+  },
+  {
+    id: 'public-speaking',
+    name: 'Communication & Public Speaking',
+    level: 'Intermediate',
+    group: 'Soft Skills',
+    description: 'Presentasi proyek, pitching kompetisi nasional, dan komunikasi kepemimpinan di depan umum.',
+    isPublished: true,
+    sortOrder: 8,
+    updatedAt: SEED_TIMESTAMP,
+  },
+  {
+    id: 'teamwork-collab',
+    name: 'Teamwork & Collaboration',
+    level: 'Intermediate',
+    group: 'Soft Skills',
+    description: 'Koordinasi lintas divisi pada proyek tim, kompetisi, dan kepengurusan OSIS.',
+    isPublished: true,
+    sortOrder: 9,
+    updatedAt: SEED_TIMESTAMP,
+  },
 ];
 
 export const CERTIFICATIONS: CertificationItem[] = [
@@ -182,7 +295,7 @@ export const CERTIFICATIONS: CertificationItem[] = [
     date: 'Oktober 2025',
     category: 'Prestasi',
     description:
-      'Meraih Juara 1 Nasional dengan ide bisnis aplikasi kustomisasi batik (Tjapkoe), berperan sebagai UI Designer dalam tim.',
+      'Meraih Juara 1 Nasional dengan ide bisnis aplikasi kustomisasi batik (Tjapkoe) pada ajang Insys Fest 5.0.',
     imageUrl: null,
     imageAlt: 'Sertifikat Juara 1 Nasional Business Plan Competition Insys Fest 5.0',
     credentialUrl: null,
@@ -267,13 +380,13 @@ export const EXPERIENCES: ExperienceItem[] = [
       'Menempuh pendidikan jurusan Sistem Informasi Jaringan Aplikasi (SIJA) dengan peminatan AI Specialist. Fokus pada Data Science, Machine Learning, basis data MySQL, serta pengembangan Web Development.',
     details: [
       'Mempelajari Python untuk analisis data, data preprocessing, visualisasi, dan Machine Learning.',
-      'Mengerjakan proyek UKL Website Pemesanan Makanan Terjadwal dengan pendekatan Design Thinking.',
+      'Mengerjakan proyek UKL Website Pemesanan Makanan Terjadwal beserta perancangan database MySQL.',
       'Aktif memimpin organisasi siswa serta mewakili sekolah dalam kompetisi nasional.',
     ],
     tags: ['SIJA', 'AI Specialist', 'Data Science', 'Web Dev'],
-    usePortraitPhoto: true,
-    showcaseCaption: 'Ayska Eveline Ikbar',
-    showcaseSubcaption: 'SMK Telkom Sidoarjo',
+    isPublished: true,
+    sortOrder: 0,
+    updatedAt: SEED_TIMESTAMP,
   },
   {
     id: 'ketua-osis-2026',
@@ -293,8 +406,9 @@ export const EXPERIENCES: ExperienceItem[] = [
       'Mengasah komunikasi strategis, problem solving, dan public speaking di depan warga sekolah.',
     ],
     tags: ['Leadership', 'Public Speaking', 'Event Ops'],
-    showcaseCaption: 'Ketua OSIS 2026',
-    showcaseSubcaption: 'SMK Telkom Sidoarjo',
+    isPublished: true,
+    sortOrder: 1,
+    updatedAt: SEED_TIMESTAMP,
   },
   {
     id: 'dewan-ambalan-2026',
@@ -313,8 +427,9 @@ export const EXPERIENCES: ExperienceItem[] = [
       'Berkoordinasi dengan anggota ambalan untuk kelancaran kegiatan rutin dan perkemahan.',
     ],
     tags: ['Operasional', 'Perencanaan', 'Teamwork'],
-    showcaseCaption: 'Giat Operasional',
-    showcaseSubcaption: 'Dewan Ambalan 2026',
+    isPublished: true,
+    sortOrder: 2,
+    updatedAt: SEED_TIMESTAMP,
   },
   {
     id: 'telkom-digiup-2025',
@@ -334,8 +449,9 @@ export const EXPERIENCES: ExperienceItem[] = [
       'Menjadi fondasi langsung bagi proyek Fish Quality & Price Prediction.',
     ],
     tags: ['Python', 'EDA', 'Machine Learning'],
-    showcaseCaption: 'Telkom DigiUp',
-    showcaseSubcaption: 'Python Data Science',
+    isPublished: true,
+    sortOrder: 3,
+    updatedAt: SEED_TIMESTAMP,
   },
   {
     id: 'insys-fest-2025',
@@ -348,14 +464,15 @@ export const EXPERIENCES: ExperienceItem[] = [
     badgeText: '#1',
     badgeBg: '#c82882',
     about:
-      'Meraih Juara 1 Nasional Business Plan Competition pada Insys Fest 5.0 lewat ide bisnis aplikasi kustomisasi batik (Tjapkoe), berperan langsung sebagai UI Designer dalam tim.',
+      'Meraih Juara 1 Nasional Business Plan Competition pada Insys Fest 5.0 lewat ide bisnis aplikasi kustomisasi batik (Tjapkoe).',
     details: [
-      'Mendesain prototipe antarmuka aplikasi kustomisasi batik Tjapkoe di Figma.',
+      'Merancang prototipe tampilan aplikasi kustomisasi batik Tjapkoe bersama tim.',
       'Menerjemahkan proposisi nilai bisnis ke alur pengguna yang jelas untuk juri.',
     ],
-    tags: ['Juara 1 Nasional', 'UI Designer', 'Tjapkoe'],
-    showcaseCaption: 'Insys Fest 5.0',
-    showcaseSubcaption: 'Juara 1 Nasional',
+    tags: ['Juara 1 Nasional', 'Business Plan', 'Tjapkoe'],
+    isPublished: true,
+    sortOrder: 4,
+    updatedAt: SEED_TIMESTAMP,
   },
   {
     id: 'azure-ai-2025',
@@ -374,8 +491,9 @@ export const EXPERIENCES: ExperienceItem[] = [
       'Mempelajari prinsip Responsible AI dan penerapannya pada layanan cloud.',
     ],
     tags: ['Azure AI-900', 'Cloud AI', 'ML Basics'],
-    showcaseCaption: 'Azure AI-900',
-    showcaseSubcaption: 'Preparation Course',
+    isPublished: true,
+    sortOrder: 5,
+    updatedAt: SEED_TIMESTAMP,
   },
   {
     id: 'saka-bakti-husada',
@@ -394,8 +512,9 @@ export const EXPERIENCES: ExperienceItem[] = [
       'Memperkuat kepedulian sosial dan kerja sama lintas sekolah.',
     ],
     tags: ['Pengabdian', 'Edukasi Kesehatan', 'Komunitas'],
-    showcaseCaption: 'Saka Bakti Husada',
-    showcaseSubcaption: 'Kwarran Sidoarjo',
+    isPublished: true,
+    sortOrder: 6,
+    updatedAt: SEED_TIMESTAMP,
   },
   {
     id: 'smpn-3-krian',
@@ -413,7 +532,8 @@ export const EXPERIENCES: ExperienceItem[] = [
       'Lulus tahun 2024 dan melanjutkan minat ke bidang teknologi informasi dan kecerdasan buatan.',
     ],
     tags: ['Pendidikan', 'Sidoarjo'],
-    showcaseCaption: 'SMPN 3 Krian',
-    showcaseSubcaption: '2021 - 2024',
+    isPublished: true,
+    sortOrder: 7,
+    updatedAt: SEED_TIMESTAMP,
   },
 ];

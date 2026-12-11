@@ -1,10 +1,18 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { DEFAULT_SITE_MEDIA } from '../data/ayska';
+import {
+  DEFAULT_CV,
+  DEFAULT_PROFILE,
+  DEFAULT_SITE_MEDIA,
+} from '../data/ayska';
 import type {
   CertificationCategory,
   CertificationItem,
+  CvConfig,
+  ExperienceItem,
+  ProfileConfig,
   ProjectItem,
   SiteMediaConfig,
+  SkillItem,
 } from '../types/portfolio';
 import { Toast } from '../components/Toast';
 import { useDynamicFavicon } from '../hooks/useDynamicFavicon';
@@ -12,11 +20,20 @@ import { readPortfolioCache, writePortfolioCache } from '../hooks/usePortfolioDa
 import { ImageLightbox, type LightboxImage } from '../components/ImageLightbox';
 import { AdminLogin } from '../components/admin/AdminLogin';
 import { ProjectFormModal } from '../components/admin/ProjectFormModal';
+import { SkillFormModal } from '../components/admin/SkillFormModal';
 import { CertificationFormModal } from '../components/admin/CertificationFormModal';
+import { ExperienceFormModal } from '../components/admin/ExperienceFormModal';
 import { SiteMediaManager } from '../components/admin/SiteMediaManager';
+import { ProfileCvManager } from '../components/admin/ProfileCvManager';
 import { ConfirmDeleteModal } from '../components/admin/ConfirmDeleteModal';
 
-type AdminTab = 'projects' | 'certifications' | 'media';
+type AdminTab =
+  | 'projects'
+  | 'skills'
+  | 'certifications'
+  | 'experiences'
+  | 'media'
+  | 'profile';
 
 export default function AdminPage() {
   const [authState, setAuthState] = useState<'checking' | 'guest' | 'authenticated'>('checking');
@@ -25,7 +42,15 @@ export default function AdminPage() {
 
   const [activeTab, setActiveTab] = useState<AdminTab>('projects');
   const [projects, setProjects] = useState<ProjectItem[]>([]);
+  const [skills, setSkills] = useState<SkillItem[]>([]);
   const [certifications, setCertifications] = useState<CertificationItem[]>([]);
+  const [experiences, setExperiences] = useState<ExperienceItem[]>([]);
+  const [profile, setProfile] = useState<ProfileConfig>(
+    () => readPortfolioCache()?.profile || DEFAULT_PROFILE
+  );
+  const [cv, setCv] = useState<CvConfig>(
+    () => readPortfolioCache()?.cv || DEFAULT_CV
+  );
   const [siteMedia, setSiteMedia] = useState<SiteMediaConfig>(
     () => readPortfolioCache()?.siteMedia || DEFAULT_SITE_MEDIA
   );
@@ -41,15 +66,23 @@ export default function AdminPage() {
   const [certCategoryFilter, setCertCategoryFilter] = useState<'Semua' | CertificationCategory>(
     'Semua'
   );
+  const [skillGroupFilter, setSkillGroupFilter] = useState<string>('Semua');
 
   // Modals
   const [projectModalOpen, setProjectModalOpen] = useState(false);
   const [editingProject, setEditingProject] = useState<ProjectItem | null>(null);
+  const [skillModalOpen, setSkillModalOpen] = useState(false);
+  const [editingSkill, setEditingSkill] = useState<SkillItem | null>(null);
   const [certModalOpen, setCertModalOpen] = useState(false);
   const [editingCert, setEditingCert] = useState<CertificationItem | null>(null);
+  const [expModalOpen, setExpModalOpen] = useState(false);
+  const [editingExp, setEditingExp] = useState<ExperienceItem | null>(null);
+
   const [deleteTarget, setDeleteTarget] = useState<
     | { type: 'project'; item: ProjectItem }
+    | { type: 'skill'; item: SkillItem }
     | { type: 'certification'; item: CertificationItem }
+    | { type: 'experience'; item: ExperienceItem }
     | null
   >(null);
   const [deleting, setDeleting] = useState(false);
@@ -88,44 +121,70 @@ export default function AdminPage() {
     setLoadingData(true);
     setLoadError(null);
     try {
-      const [projRes, certRes, mediaRes] = await Promise.all([
+      const [projRes, skillRes, certRes, expRes, mediaRes, profRes] = await Promise.all([
         fetch('/api/admin/projects', { credentials: 'same-origin' }),
+        fetch('/api/admin/skills', { credentials: 'same-origin' }),
         fetch('/api/admin/certifications', { credentials: 'same-origin' }),
+        fetch('/api/admin/experiences', { credentials: 'same-origin' }),
         fetch('/api/admin/media', { credentials: 'same-origin' }),
+        fetch('/api/admin/profile', { credentials: 'same-origin' }),
       ]);
 
-      if (projRes.status === 401 || certRes.status === 401 || mediaRes.status === 401) {
+      if (
+        [projRes, skillRes, certRes, expRes, mediaRes, profRes].some(
+          (r) => r.status === 401
+        )
+      ) {
         handleAuthExpired();
         return;
       }
 
-      if (!projRes.ok || !certRes.ok || !mediaRes.ok) {
+      if (![projRes, skillRes, certRes, expRes, mediaRes, profRes].every((r) => r.ok)) {
         throw new Error('Gagal memuat data dari server.');
       }
 
-      const [projData, certData, mediaData] = (await Promise.all([
-        projRes.json(),
-        certRes.json(),
-        mediaRes.json(),
-      ])) as [
-        { projects: ProjectItem[] },
-        { certifications: CertificationItem[] },
-        { siteMedia: SiteMediaConfig },
-      ];
+      const [projData, skillData, certData, expData, mediaData, profData] =
+        (await Promise.all([
+          projRes.json(),
+          skillRes.json(),
+          certRes.json(),
+          expRes.json(),
+          mediaRes.json(),
+          profRes.json(),
+        ])) as [
+          { projects: ProjectItem[] },
+          { skills: SkillItem[] },
+          { certifications: CertificationItem[] },
+          { experiences: ExperienceItem[] },
+          { siteMedia: SiteMediaConfig },
+          { profile: ProfileConfig; cv: CvConfig },
+        ];
 
       const nextProjects = projData.projects || [];
+      const nextSkills = skillData.skills || [];
       const nextCerts = certData.certifications || [];
+      const nextExps = expData.experiences || [];
       const nextMedia = mediaData.siteMedia || DEFAULT_SITE_MEDIA;
+      const nextProfile = profData.profile || DEFAULT_PROFILE;
+      const nextCv = profData.cv || DEFAULT_CV;
 
       setProjects(nextProjects);
+      setSkills(nextSkills);
       setCertifications(nextCerts);
+      setExperiences(nextExps);
       setSiteMedia(nextMedia);
+      setProfile(nextProfile);
+      setCv(nextCv);
       setMediaLoaded(true);
 
       writePortfolioCache({
+        profile: nextProfile,
+        cv: nextCv,
         siteMedia: nextMedia,
         projects: nextProjects.filter((p) => p.isPublished),
+        skills: nextSkills.filter((s) => s.isPublished),
         certifications: nextCerts.filter((c) => c.isPublished),
+        experiences: nextExps.filter((e) => e.isPublished),
       });
     } catch (err) {
       setLoadError(err instanceof Error ? err.message : 'Gagal memuat data admin.');
@@ -134,7 +193,6 @@ export default function AdminPage() {
     }
   }, [handleAuthExpired]);
 
-  // Initial session check
   useEffect(() => {
     let active = true;
     (async () => {
@@ -165,16 +223,13 @@ export default function AdminPage() {
     await fetch('/api/auth', { method: 'DELETE', credentials: 'same-origin' });
     setAuthState('guest');
     setSessionNotice(null);
-    setProjects([]);
-    setCertifications([]);
     showToast('Berhasil keluar dari halaman admin.');
   };
 
-  // Reorder projects
+  // Generic reorder helpers
   const moveProject = async (index: number, direction: -1 | 1) => {
     const targetIdx = index + direction;
     if (targetIdx < 0 || targetIdx >= projects.length) return;
-
     const prev = projects;
     const next = [...projects];
     const [moved] = next.splice(index, 1);
@@ -189,13 +244,13 @@ export default function AdminPage() {
         credentials: 'same-origin',
         body: JSON.stringify({ action: 'reorder', ids: reindexed.map((p) => p.id) }),
       });
-      if (res.status === 401) {
-        handleAuthExpired();
-        return;
-      }
+      if (res.status === 401) return handleAuthExpired();
       if (!res.ok) throw new Error();
       const data = (await res.json()) as { projects?: ProjectItem[] };
-      if (data.projects) setProjects(data.projects);
+      if (data.projects) {
+        setProjects(data.projects);
+        writePortfolioCache({ projects: data.projects.filter((p) => p.isPublished) });
+      }
       showToast('Urutan proyek diperbarui.');
     } catch {
       setProjects(prev);
@@ -203,11 +258,40 @@ export default function AdminPage() {
     }
   };
 
-  // Reorder certifications
+  const moveSkill = async (index: number, direction: -1 | 1) => {
+    const targetIdx = index + direction;
+    if (targetIdx < 0 || targetIdx >= skills.length) return;
+    const prev = skills;
+    const next = [...skills];
+    const [moved] = next.splice(index, 1);
+    next.splice(targetIdx, 0, moved);
+    const reindexed = next.map((s, idx) => ({ ...s, sortOrder: idx }));
+    setSkills(reindexed);
+
+    try {
+      const res = await fetch('/api/admin/skills', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        credentials: 'same-origin',
+        body: JSON.stringify({ action: 'reorder', ids: reindexed.map((s) => s.id) }),
+      });
+      if (res.status === 401) return handleAuthExpired();
+      if (!res.ok) throw new Error();
+      const data = (await res.json()) as { skills?: SkillItem[] };
+      if (data.skills) {
+        setSkills(data.skills);
+        writePortfolioCache({ skills: data.skills.filter((s) => s.isPublished) });
+      }
+      showToast('Urutan keahlian diperbarui.');
+    } catch {
+      setSkills(prev);
+      showToast('Gagal mengubah urutan keahlian.');
+    }
+  };
+
   const moveCert = async (index: number, direction: -1 | 1) => {
     const targetIdx = index + direction;
     if (targetIdx < 0 || targetIdx >= certifications.length) return;
-
     const prev = certifications;
     const next = [...certifications];
     const [moved] = next.splice(index, 1);
@@ -222,13 +306,15 @@ export default function AdminPage() {
         credentials: 'same-origin',
         body: JSON.stringify({ action: 'reorder', ids: reindexed.map((c) => c.id) }),
       });
-      if (res.status === 401) {
-        handleAuthExpired();
-        return;
-      }
+      if (res.status === 401) return handleAuthExpired();
       if (!res.ok) throw new Error();
       const data = (await res.json()) as { certifications?: CertificationItem[] };
-      if (data.certifications) setCertifications(data.certifications);
+      if (data.certifications) {
+        setCertifications(data.certifications);
+        writePortfolioCache({
+          certifications: data.certifications.filter((c) => c.isPublished),
+        });
+      }
       showToast('Urutan sertifikasi diperbarui.');
     } catch {
       setCertifications(prev);
@@ -236,64 +322,83 @@ export default function AdminPage() {
     }
   };
 
-  const toggleProjectPublish = async (item: ProjectItem) => {
-    setBusyId(item.id);
+  const moveExperience = async (index: number, direction: -1 | 1) => {
+    const targetIdx = index + direction;
+    if (targetIdx < 0 || targetIdx >= experiences.length) return;
+    const prev = experiences;
+    const next = [...experiences];
+    const [moved] = next.splice(index, 1);
+    next.splice(targetIdx, 0, moved);
+    const reindexed = next.map((e, idx) => ({ ...e, sortOrder: idx }));
+    setExperiences(reindexed);
+
     try {
-      const res = await fetch('/api/admin/projects', {
+      const res = await fetch('/api/admin/experiences', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'same-origin',
-        body: JSON.stringify({
-          id: item.id,
-          action: 'togglePublish',
-          isPublished: !item.isPublished,
-        }),
+        body: JSON.stringify({ action: 'reorder', ids: reindexed.map((e) => e.id) }),
       });
-      if (res.status === 401) {
-        handleAuthExpired();
-        return;
+      if (res.status === 401) return handleAuthExpired();
+      if (!res.ok) throw new Error();
+      const data = (await res.json()) as { experiences?: ExperienceItem[] };
+      if (data.experiences) {
+        setExperiences(data.experiences);
+        writePortfolioCache({
+          experiences: data.experiences.filter((e) => e.isPublished),
+        });
       }
-      const data = (await res.json()) as { projects?: ProjectItem[]; error?: string };
-      if (!res.ok || !data.projects) throw new Error(data.error);
-      setProjects(data.projects);
-      showToast(
-        !item.isPublished ? 'Proyek sekarang Tayang di web.' : 'Proyek dipindahkan ke Draft.'
-      );
+      showToast('Urutan pengalaman diperbarui.');
     } catch {
-      showToast('Gagal mengubah status tayang proyek.');
-    } finally {
-      setBusyId(null);
+      setExperiences(prev);
+      showToast('Gagal mengubah urutan pengalaman.');
     }
   };
 
-  const toggleCertPublish = async (item: CertificationItem) => {
-    setBusyId(item.id);
+  // Publish toggles
+  const togglePublish = async (
+    kind: 'projects' | 'skills' | 'certifications' | 'experiences',
+    id: string,
+    nextPublished: boolean
+  ) => {
+    setBusyId(id);
     try {
-      const res = await fetch('/api/admin/certifications', {
+      const res = await fetch(`/api/admin/${kind}`, {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         credentials: 'same-origin',
-        body: JSON.stringify({
-          id: item.id,
-          action: 'togglePublish',
-          isPublished: !item.isPublished,
-        }),
+        body: JSON.stringify({ id, action: 'togglePublish', isPublished: nextPublished }),
       });
-      if (res.status === 401) {
-        handleAuthExpired();
-        return;
-      }
+      if (res.status === 401) return handleAuthExpired();
       const data = (await res.json()) as {
+        projects?: ProjectItem[];
+        skills?: SkillItem[];
         certifications?: CertificationItem[];
+        experiences?: ExperienceItem[];
         error?: string;
       };
-      if (!res.ok || !data.certifications) throw new Error(data.error);
-      setCertifications(data.certifications);
-      showToast(
-        !item.isPublished ? 'Sertifikasi sekarang Tayang di web.' : 'Sertifikasi dipindah ke Draft.'
-      );
+      if (!res.ok) throw new Error(data.error);
+
+      if (kind === 'projects' && data.projects) {
+        setProjects(data.projects);
+        writePortfolioCache({ projects: data.projects.filter((p) => p.isPublished) });
+      } else if (kind === 'skills' && data.skills) {
+        setSkills(data.skills);
+        writePortfolioCache({ skills: data.skills.filter((s) => s.isPublished) });
+      } else if (kind === 'certifications' && data.certifications) {
+        setCertifications(data.certifications);
+        writePortfolioCache({
+          certifications: data.certifications.filter((c) => c.isPublished),
+        });
+      } else if (kind === 'experiences' && data.experiences) {
+        setExperiences(data.experiences);
+        writePortfolioCache({
+          experiences: data.experiences.filter((e) => e.isPublished),
+        });
+      }
+      showToast(nextPublished ? 'Item sekarang Tayang di web.' : 'Item dipindah ke Draft.');
     } catch {
-      showToast('Gagal mengubah status sertifikasi.');
+      showToast('Gagal mengubah status tayang.');
     } finally {
       setBusyId(null);
     }
@@ -303,12 +408,14 @@ export default function AdminPage() {
     if (!deleteTarget) return;
     setDeleting(true);
     try {
-      const endpoint =
-        deleteTarget.type === 'project'
-          ? `/api/admin/projects?id=${encodeURIComponent(deleteTarget.item.id)}`
-          : `/api/admin/certifications?id=${encodeURIComponent(deleteTarget.item.id)}`;
+      const endpointMap = {
+        project: `/api/admin/projects?id=${encodeURIComponent(deleteTarget.item.id)}`,
+        skill: `/api/admin/skills?id=${encodeURIComponent(deleteTarget.item.id)}`,
+        certification: `/api/admin/certifications?id=${encodeURIComponent(deleteTarget.item.id)}`,
+        experience: `/api/admin/experiences?id=${encodeURIComponent(deleteTarget.item.id)}`,
+      };
 
-      const res = await fetch(endpoint, {
+      const res = await fetch(endpointMap[deleteTarget.type], {
         method: 'DELETE',
         credentials: 'same-origin',
       });
@@ -320,7 +427,9 @@ export default function AdminPage() {
 
       const data = (await res.json()) as {
         projects?: ProjectItem[];
+        skills?: SkillItem[];
         certifications?: CertificationItem[];
+        experiences?: ExperienceItem[];
         error?: string;
       };
       if (!res.ok) throw new Error(data.error || 'Gagal menghapus item.');
@@ -329,12 +438,22 @@ export default function AdminPage() {
         setProjects(data.projects);
         writePortfolioCache({ projects: data.projects.filter((p) => p.isPublished) });
         showToast('Proyek berhasil dihapus.');
+      } else if (deleteTarget.type === 'skill' && data.skills) {
+        setSkills(data.skills);
+        writePortfolioCache({ skills: data.skills.filter((s) => s.isPublished) });
+        showToast('Keahlian berhasil dihapus.');
       } else if (deleteTarget.type === 'certification' && data.certifications) {
         setCertifications(data.certifications);
         writePortfolioCache({
           certifications: data.certifications.filter((c) => c.isPublished),
         });
         showToast('Sertifikasi berhasil dihapus.');
+      } else if (deleteTarget.type === 'experience' && data.experiences) {
+        setExperiences(data.experiences);
+        writePortfolioCache({
+          experiences: data.experiences.filter((e) => e.isPublished),
+        });
+        showToast('Pengalaman berhasil dihapus.');
       }
       setDeleteTarget(null);
     } catch (err) {
@@ -346,7 +465,15 @@ export default function AdminPage() {
 
   const query = searchQuery.trim().toLowerCase();
   const isFiltered =
-    query.length > 0 || statusFilter !== 'all' || certCategoryFilter !== 'Semua';
+    query.length > 0 ||
+    statusFilter !== 'all' ||
+    certCategoryFilter !== 'Semua' ||
+    skillGroupFilter !== 'Semua';
+
+  const skillGroups = useMemo(
+    () => Array.from(new Set(skills.map((s) => s.group))),
+    [skills]
+  );
 
   const filteredProjects = useMemo(() => {
     return projects.filter((p) => {
@@ -362,6 +489,21 @@ export default function AdminPage() {
     });
   }, [projects, statusFilter, query]);
 
+  const filteredSkills = useMemo(() => {
+    return skills.filter((s) => {
+      if (statusFilter === 'published' && !s.isPublished) return false;
+      if (statusFilter === 'draft' && s.isPublished) return false;
+      if (skillGroupFilter !== 'Semua' && s.group !== skillGroupFilter) return false;
+      if (!query) return true;
+      return (
+        s.name.toLowerCase().includes(query) ||
+        s.group.toLowerCase().includes(query) ||
+        s.level.toLowerCase().includes(query) ||
+        s.description.toLowerCase().includes(query)
+      );
+    });
+  }, [skills, statusFilter, skillGroupFilter, query]);
+
   const filteredCerts = useMemo(() => {
     return certifications.filter((c) => {
       if (statusFilter === 'published' && !c.isPublished) return false;
@@ -375,6 +517,27 @@ export default function AdminPage() {
       );
     });
   }, [certifications, statusFilter, certCategoryFilter, query]);
+
+  const filteredExperiences = useMemo(() => {
+    return experiences.filter((e) => {
+      if (statusFilter === 'published' && !e.isPublished) return false;
+      if (statusFilter === 'draft' && e.isPublished) return false;
+      if (!query) return true;
+      return (
+        e.role.toLowerCase().includes(query) ||
+        e.organization.toLowerCase().includes(query) ||
+        e.about.toLowerCase().includes(query) ||
+        e.tags.some((t) => t.toLowerCase().includes(query))
+      );
+    });
+  }, [experiences, statusFilter, query]);
+
+  const resetFilters = () => {
+    setSearchQuery('');
+    setStatusFilter('all');
+    setCertCategoryFilter('Semua');
+    setSkillGroupFilter('Semua');
+  };
 
   if (authState === 'checking') {
     return (
@@ -408,7 +571,7 @@ export default function AdminPage() {
     <div className="min-h-screen bg-[#fafafa] text-[#18181b]">
       {/* Top Bar */}
       <header className="sticky top-0 z-30 border-b border-[#e4e4e7] bg-white/95 backdrop-blur-sm">
-        <div className="mx-auto flex w-full max-w-[1060px] flex-wrap items-center justify-between gap-3 px-5 py-3.5 sm:px-8">
+        <div className="mx-auto flex w-full max-w-[1100px] flex-wrap items-center justify-between gap-3 px-5 py-3.5 sm:px-8">
           <div className="flex items-center gap-3">
             <span className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#f9a8d4] bg-[#fdf2f8]">
               <img src="/favicon.svg?v=2" alt="" aria-hidden="true" className="h-6 w-6" />
@@ -431,7 +594,6 @@ export default function AdminPage() {
               className="inline-flex min-h-[44px] items-center gap-1.5 rounded-full border border-[#e4e4e7] bg-white px-4 text-[13px] font-bold text-[#18181b] transition-colors hover:border-[#ec4899] hover:text-[#c82882]"
             >
               <span>Lihat Website</span>
-              <span aria-hidden="true">↗</span>
             </a>
             <button
               type="button"
@@ -444,62 +606,42 @@ export default function AdminPage() {
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-[1060px] px-5 py-8 sm:px-8">
-        {/* Segmented Tabs + Primary Action */}
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+      <main className="mx-auto w-full max-w-[1100px] px-5 py-8 sm:px-8">
+        {/* Segmented Navigation Tabs + Context Primary CTA */}
+        <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-center">
           <div
             role="tablist"
             aria-label="Bagian konten portofolio"
             className="flex flex-wrap gap-2"
           >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'projects'}
-              onClick={() => {
-                setActiveTab('projects');
-                setSearchQuery('');
-                setStatusFilter('all');
-              }}
-              className={`min-h-[44px] cursor-pointer rounded-full px-4 text-[13px] font-bold transition-colors ${
-                activeTab === 'projects'
-                  ? 'bg-[#c82882] text-white shadow-[0_6px_16px_rgba(200,40,130,0.22)]'
-                  : 'border border-[#e4e4e7] bg-white text-[#52525c] hover:text-[#18181b]'
-              }`}
-            >
-              Proyek ({projects.length})
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'certifications'}
-              onClick={() => {
-                setActiveTab('certifications');
-                setSearchQuery('');
-                setStatusFilter('all');
-                setCertCategoryFilter('Semua');
-              }}
-              className={`min-h-[44px] cursor-pointer rounded-full px-4 text-[13px] font-bold transition-colors ${
-                activeTab === 'certifications'
-                  ? 'bg-[#c82882] text-white shadow-[0_6px_16px_rgba(200,40,130,0.22)]'
-                  : 'border border-[#e4e4e7] bg-white text-[#52525c] hover:text-[#18181b]'
-              }`}
-            >
-              Sertifikasi &amp; Peran ({certifications.length})
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'media'}
-              onClick={() => setActiveTab('media')}
-              className={`min-h-[44px] cursor-pointer rounded-full px-4 text-[13px] font-bold transition-colors ${
-                activeTab === 'media'
-                  ? 'bg-[#c82882] text-white shadow-[0_6px_16px_rgba(200,40,130,0.22)]'
-                  : 'border border-[#e4e4e7] bg-white text-[#52525c] hover:text-[#18181b]'
-              }`}
-            >
-              Foto Hero &amp; About
-            </button>
+            {(
+              [
+                { key: 'projects', label: `Proyek (${projects.length})` },
+                { key: 'skills', label: `Skills (${skills.length})` },
+                { key: 'certifications', label: `Sertifikasi (${certifications.length})` },
+                { key: 'experiences', label: `Pengalaman (${experiences.length})` },
+                { key: 'media', label: 'Foto Hero & About' },
+                { key: 'profile', label: cv.url ? 'Profil & CV ✓' : 'Profil & CV' },
+              ] as const
+            ).map((tab) => (
+              <button
+                key={tab.key}
+                type="button"
+                role="tab"
+                aria-selected={activeTab === tab.key}
+                onClick={() => {
+                  setActiveTab(tab.key);
+                  resetFilters();
+                }}
+                className={`min-h-[42px] cursor-pointer rounded-full px-4 text-[13px] font-bold transition-colors ${
+                  activeTab === tab.key
+                    ? 'bg-[#c82882] text-white shadow-[0_6px_16px_rgba(200,40,130,0.22)]'
+                    : 'border border-[#e4e4e7] bg-white text-[#52525c] hover:text-[#18181b]'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
           </div>
 
           {activeTab === 'projects' && (
@@ -509,12 +651,23 @@ export default function AdminPage() {
                 setEditingProject(null);
                 setProjectModalOpen(true);
               }}
-              className="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-full bg-[#18181b] px-5 text-[13px] font-bold text-white shadow-[0_4px_12px_rgba(24,24,27,0.14)] transition-colors hover:bg-[#c82882]"
+              className="inline-flex min-h-[44px] shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#18181b] px-5 text-[13px] font-bold text-white shadow-[0_4px_12px_rgba(24,24,27,0.14)] transition-colors hover:bg-[#c82882]"
             >
               + Tambah Proyek
             </button>
           )}
-
+          {activeTab === 'skills' && (
+            <button
+              type="button"
+              onClick={() => {
+                setEditingSkill(null);
+                setSkillModalOpen(true);
+              }}
+              className="inline-flex min-h-[44px] shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#18181b] px-5 text-[13px] font-bold text-white shadow-[0_4px_12px_rgba(24,24,27,0.14)] transition-colors hover:bg-[#c82882]"
+            >
+              + Tambah Skill
+            </button>
+          )}
           {activeTab === 'certifications' && (
             <button
               type="button"
@@ -522,9 +675,21 @@ export default function AdminPage() {
                 setEditingCert(null);
                 setCertModalOpen(true);
               }}
-              className="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-full bg-[#18181b] px-5 text-[13px] font-bold text-white shadow-[0_4px_12px_rgba(24,24,27,0.14)] transition-colors hover:bg-[#c82882]"
+              className="inline-flex min-h-[44px] shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#18181b] px-5 text-[13px] font-bold text-white shadow-[0_4px_12px_rgba(24,24,27,0.14)] transition-colors hover:bg-[#c82882]"
             >
               + Tambah Sertifikasi
+            </button>
+          )}
+          {activeTab === 'experiences' && (
+            <button
+              type="button"
+              onClick={() => {
+                setEditingExp(null);
+                setExpModalOpen(true);
+              }}
+              className="inline-flex min-h-[44px] shrink-0 cursor-pointer items-center justify-center rounded-full bg-[#18181b] px-5 text-[13px] font-bold text-white shadow-[0_4px_12px_rgba(24,24,27,0.14)] transition-colors hover:bg-[#c82882]"
+            >
+              + Tambah Pengalaman
             </button>
           )}
         </div>
@@ -552,7 +717,7 @@ export default function AdminPage() {
             {[1, 2, 3].map((n) => (
               <div
                 key={n}
-                className="h-[116px] animate-pulse rounded-[20px] border border-[#e4e4e7] bg-white"
+                className="h-[112px] animate-pulse rounded-[20px] border border-[#e4e4e7] bg-white"
               />
             ))}
           </div>
@@ -592,37 +757,31 @@ export default function AdminPage() {
 
                 <p className="text-[12px] font-medium text-[#52525c]">
                   Urutan 3 proyek berstatus <strong className="text-[#18181b]">Tayang</strong>{' '}
-                  paling atas otomatis menjadi 3 kartu yang mengintip di Folder 3D halaman utama.
+                  paling atas otomatis tampil di Folder 3D beranda, dan seluruhnya tampil lengkap di halaman <code>/projects</code>.
                 </p>
 
                 {filteredProjects.length === 0 ? (
-                  <div className="rounded-[22px] border border-dashed border-[#d4d4d8] bg-white px-6 py-12 text-center">
-                    <p className="text-[15px] font-bold text-[#18181b]">
-                      {projects.length === 0
+                  <EmptyListCard
+                    title={
+                      projects.length === 0
                         ? 'Belum ada proyek tersimpan'
-                        : 'Tidak ada proyek yang cocok dengan filter'}
-                    </p>
-                    <p className="mt-1 text-[13px] text-[#52525c]">
-                      {projects.length === 0
+                        : 'Tidak ada proyek yang cocok dengan filter'
+                    }
+                    subtitle={
+                      projects.length === 0
                         ? 'Tambahkan proyek pertamamu lengkap dengan gambar dan deskripsi.'
-                        : 'Coba reset filter pencarian untuk melihat semua proyek.'}
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (projects.length === 0) {
-                          setEditingProject(null);
-                          setProjectModalOpen(true);
-                        } else {
-                          setSearchQuery('');
-                          setStatusFilter('all');
-                        }
-                      }}
-                      className="mt-4 inline-flex min-h-[44px] cursor-pointer items-center rounded-full bg-[#c82882] px-5 text-[13px] font-bold text-white hover:bg-[#ec4899]"
-                    >
-                      {projects.length === 0 ? '+ Tambah Proyek Pertama' : 'Reset Filter'}
-                    </button>
-                  </div>
+                        : 'Reset filter untuk melihat semua proyek.'
+                    }
+                    actionLabel={projects.length === 0 ? '+ Tambah Proyek Pertama' : 'Reset Filter'}
+                    onAction={() => {
+                      if (projects.length === 0) {
+                        setEditingProject(null);
+                        setProjectModalOpen(true);
+                      } else {
+                        resetFilters();
+                      }
+                    }}
+                  />
                 ) : (
                   <div className="space-y-3">
                     {filteredProjects.map((project, idx) => (
@@ -630,7 +789,6 @@ export default function AdminPage() {
                         key={project.id}
                         className="flex flex-col gap-4 rounded-[20px] border border-[#e4e4e7] bg-white p-4 shadow-[0_2px_10px_rgba(24,24,27,0.03)] sm:flex-row sm:items-center"
                       >
-                        {/* Thumbnail */}
                         {project.imageUrl ? (
                           <button
                             type="button"
@@ -662,7 +820,6 @@ export default function AdminPage() {
                           </div>
                         )}
 
-                        {/* Info */}
                         <div className="min-w-0 flex-1">
                           <div className="flex flex-wrap items-center gap-2">
                             <span
@@ -674,15 +831,7 @@ export default function AdminPage() {
                             >
                               {project.category}
                             </span>
-                            <span
-                              className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
-                                project.isPublished
-                                  ? 'bg-[#dcfce7] text-[#166534]'
-                                  : 'bg-[#f4f4f5] text-[#52525c]'
-                              }`}
-                            >
-                              {project.isPublished ? 'Tayang' : 'Draft'}
-                            </span>
+                            <StatusPill published={project.isPublished} />
                             <span className="font-mono text-[11px] font-bold text-[#52525c]">
                               {project.date}
                             </span>
@@ -695,60 +844,24 @@ export default function AdminPage() {
                           </p>
                         </div>
 
-                        {/* Actions */}
-                        <div className="flex flex-wrap items-center gap-1.5 sm:shrink-0">
-                          {!isFiltered && (
-                            <>
-                              <button
-                                type="button"
-                                disabled={idx === 0}
-                                onClick={() => void moveProject(idx, -1)}
-                                aria-label={`Naikkan urutan ${project.title}`}
-                                title="Naikkan urutan"
-                                className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[#e4e4e7] bg-white text-[14px] font-bold text-[#18181b] hover:border-[#c82882] hover:text-[#c82882] disabled:cursor-not-allowed disabled:opacity-35"
-                              >
-                                ↑
-                              </button>
-                              <button
-                                type="button"
-                                disabled={idx === filteredProjects.length - 1}
-                                onClick={() => void moveProject(idx, 1)}
-                                aria-label={`Turunkan urutan ${project.title}`}
-                                title="Turunkan urutan"
-                                className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[#e4e4e7] bg-white text-[14px] font-bold text-[#18181b] hover:border-[#c82882] hover:text-[#c82882] disabled:cursor-not-allowed disabled:opacity-35"
-                              >
-                                ↓
-                              </button>
-                            </>
-                          )}
-                          <button
-                            type="button"
-                            disabled={busyId === project.id}
-                            onClick={() => void toggleProjectPublish(project)}
-                            className="inline-flex min-h-[44px] cursor-pointer items-center rounded-full border border-[#e4e4e7] bg-white px-3.5 text-[12px] font-bold text-[#52525c] hover:border-[#18181b] hover:text-[#18181b] disabled:opacity-40"
-                          >
-                            {project.isPublished ? 'Jadikan Draft' : 'Tayangkan'}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setEditingProject(project);
-                              setProjectModalOpen(true);
-                            }}
-                            className="inline-flex min-h-[44px] cursor-pointer items-center rounded-full border border-[#e4e4e7] bg-white px-4 text-[12px] font-bold text-[#18181b] hover:border-[#c82882] hover:bg-[#fdf2f8] hover:text-[#c82882]"
-                          >
-                            Edit
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setDeleteTarget({ type: 'project', item: project })
-                            }
-                            className="inline-flex min-h-[44px] cursor-pointer items-center rounded-full border border-[#fecdd3] bg-[#fff1f2] px-3.5 text-[12px] font-bold text-[#be123c] hover:bg-[#ffe4e6]"
-                          >
-                            Hapus
-                          </button>
-                        </div>
+                        <RowActions
+                          canReorder={!isFiltered}
+                          isFirst={idx === 0}
+                          isLast={idx === filteredProjects.length - 1}
+                          isPublished={project.isPublished}
+                          busy={busyId === project.id}
+                          label={project.title}
+                          onMoveUp={() => void moveProject(idx, -1)}
+                          onMoveDown={() => void moveProject(idx, 1)}
+                          onTogglePublish={() =>
+                            void togglePublish('projects', project.id, !project.isPublished)
+                          }
+                          onEdit={() => {
+                            setEditingProject(project);
+                            setProjectModalOpen(true);
+                          }}
+                          onDelete={() => setDeleteTarget({ type: 'project', item: project })}
+                        />
                       </article>
                     ))}
                   </div>
@@ -756,7 +869,113 @@ export default function AdminPage() {
               </div>
             )}
 
-            {/* TAB 2: CERTIFICATIONS */}
+            {/* TAB 2: SKILLS */}
+            {activeTab === 'skills' && (
+              <div className="space-y-4">
+                <div className="flex flex-col gap-3 rounded-[18px] border border-[#e4e4e7] bg-white p-3.5 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex flex-wrap items-center gap-2">
+                    {['Semua', ...skillGroups].map((grp) => (
+                      <button
+                        key={grp}
+                        type="button"
+                        onClick={() => setSkillGroupFilter(grp)}
+                        className={`min-h-[38px] cursor-pointer rounded-full px-3.5 text-[12px] font-bold transition-colors ${
+                          skillGroupFilter === grp
+                            ? 'bg-[#18181b] text-white'
+                            : 'border border-[#e4e4e7] bg-[#fafafa] text-[#52525c] hover:text-[#18181b]'
+                        }`}
+                      >
+                        {grp}
+                      </button>
+                    ))}
+                  </div>
+                  <label className="relative block w-full sm:w-[240px]">
+                    <span className="sr-only">Cari skill</span>
+                    <input
+                      type="search"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder="Cari nama skill..."
+                      className="h-10 w-full rounded-full border border-[#d4d4d8] bg-[#fafafa] px-4 text-[13px] font-medium text-[#18181b] placeholder:text-[#71717a] focus:border-[#c82882] focus:bg-white focus:outline-none"
+                    />
+                  </label>
+                </div>
+
+                {filteredSkills.length === 0 ? (
+                  <EmptyListCard
+                    title={
+                      skills.length === 0
+                        ? 'Belum ada keahlian tersimpan'
+                        : 'Tidak ada keahlian yang cocok'
+                    }
+                    subtitle={
+                      skills.length === 0
+                        ? 'Tambahkan skill pertamamu untuk ditampilkan di halaman /skills.'
+                        : 'Reset filter untuk melihat semua keahlian.'
+                    }
+                    actionLabel={skills.length === 0 ? '+ Tambah Skill Pertama' : 'Reset Filter'}
+                    onAction={() => {
+                      if (skills.length === 0) {
+                        setEditingSkill(null);
+                        setSkillModalOpen(true);
+                      } else {
+                        resetFilters();
+                      }
+                    }}
+                  />
+                ) : (
+                  <div className="space-y-3">
+                    {filteredSkills.map((skill, idx) => (
+                      <article
+                        key={skill.id}
+                        className="flex flex-col gap-4 rounded-[20px] border border-[#e4e4e7] bg-white p-4 shadow-[0_2px_10px_rgba(24,24,27,0.03)] sm:flex-row sm:items-center"
+                      >
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="rounded-full border border-[#f9a8d4] bg-[#fdf2f8] px-2.5 py-0.5 text-[11px] font-bold text-[#c82882]">
+                              {skill.group}
+                            </span>
+                            <span className="rounded-full bg-[#f4f4f5] px-2.5 py-0.5 text-[11px] font-bold text-[#3f3f46]">
+                              {skill.level}
+                            </span>
+                            <StatusPill published={skill.isPublished} />
+                          </div>
+                          <h3 className="mt-1.5 text-[16px] font-extrabold text-[#18181b]">
+                            {skill.name}
+                          </h3>
+                          {skill.description && (
+                            <p className="mt-0.5 line-clamp-2 text-[13px] text-[#52525c]">
+                              {skill.description}
+                            </p>
+                          )}
+                        </div>
+
+                        <RowActions
+                          canReorder={!isFiltered}
+                          isFirst={idx === 0}
+                          isLast={idx === filteredSkills.length - 1}
+                          isPublished={skill.isPublished}
+                          busy={busyId === skill.id}
+                          label={skill.name}
+                          onMoveUp={() => void moveSkill(idx, -1)}
+                          onMoveDown={() => void moveSkill(idx, 1)}
+                          onTogglePublish={() =>
+                            void togglePublish('skills', skill.id, !skill.isPublished)
+                          }
+                          onEdit={() => {
+                            setEditingSkill(skill);
+                            setSkillModalOpen(true);
+                          }}
+                          onDelete={() => setDeleteTarget({ type: 'skill', item: skill })}
+                        />
+                      </article>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* TAB 3: CERTIFICATIONS */}
             {activeTab === 'certifications' && (
               <div className="space-y-4">
                 <div className="flex flex-col gap-3 rounded-[18px] border border-[#e4e4e7] bg-white p-3.5 sm:flex-row sm:items-center sm:justify-between">
@@ -789,36 +1008,29 @@ export default function AdminPage() {
                 </div>
 
                 {filteredCerts.length === 0 ? (
-                  <div className="rounded-[22px] border border-dashed border-[#d4d4d8] bg-white px-6 py-12 text-center">
-                    <p className="text-[15px] font-bold text-[#18181b]">
-                      {certifications.length === 0
+                  <EmptyListCard
+                    title={
+                      certifications.length === 0
                         ? 'Belum ada sertifikasi tersimpan'
-                        : 'Tidak ada item yang cocok dengan filter'}
-                    </p>
-                    <p className="mt-1 text-[13px] text-[#52525c]">
-                      {certifications.length === 0
+                        : 'Tidak ada item yang cocok'
+                    }
+                    subtitle={
+                      certifications.length === 0
                         ? 'Tambahkan sertifikat, prestasi, atau peran organisasi pertamamu.'
-                        : 'Reset pencarian atau filter kategori untuk melihat semua data.'}
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (certifications.length === 0) {
-                          setEditingCert(null);
-                          setCertModalOpen(true);
-                        } else {
-                          setSearchQuery('');
-                          setStatusFilter('all');
-                          setCertCategoryFilter('Semua');
-                        }
-                      }}
-                      className="mt-4 inline-flex min-h-[44px] cursor-pointer items-center rounded-full bg-[#c82882] px-5 text-[13px] font-bold text-white hover:bg-[#ec4899]"
-                    >
-                      {certifications.length === 0
-                        ? '+ Tambah Sertifikasi Pertama'
-                        : 'Reset Filter'}
-                    </button>
-                  </div>
+                        : 'Reset pencarian atau filter untuk melihat semua data.'
+                    }
+                    actionLabel={
+                      certifications.length === 0 ? '+ Tambah Sertifikasi Pertama' : 'Reset Filter'
+                    }
+                    onAction={() => {
+                      if (certifications.length === 0) {
+                        setEditingCert(null);
+                        setCertModalOpen(true);
+                      } else {
+                        resetFilters();
+                      }
+                    }}
+                  />
                 ) : (
                   <div className="space-y-3">
                     {filteredCerts.map((cert, idx) => (
@@ -862,15 +1074,7 @@ export default function AdminPage() {
                             <span className="rounded-full border border-[#f9a8d4] bg-[#fdf2f8] px-2.5 py-0.5 text-[11px] font-bold text-[#c82882]">
                               {cert.category}
                             </span>
-                            <span
-                              className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
-                                cert.isPublished
-                                  ? 'bg-[#dcfce7] text-[#166534]'
-                                  : 'bg-[#f4f4f5] text-[#52525c]'
-                              }`}
-                            >
-                              {cert.isPublished ? 'Tayang' : 'Draft'}
-                            </span>
+                            <StatusPill published={cert.isPublished} />
                             <span className="font-mono text-[11px] font-bold text-[#52525c]">
                               {cert.date}
                             </span>
@@ -878,67 +1082,30 @@ export default function AdminPage() {
                           <h3 className="mt-1.5 truncate text-[16px] font-extrabold text-[#18181b]">
                             {cert.title}
                           </h3>
-                          <p className="text-[13px] font-semibold text-[#52525c]">
-                            {cert.issuer}
-                          </p>
+                          <p className="text-[13px] font-semibold text-[#52525c]">{cert.issuer}</p>
                           <p className="mt-0.5 line-clamp-2 text-[13px] text-[#52525c]">
                             {cert.description}
                           </p>
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-1.5 sm:shrink-0">
-                          {!isFiltered && (
-                            <>
-                              <button
-                                type="button"
-                                disabled={idx === 0}
-                                onClick={() => void moveCert(idx, -1)}
-                                aria-label={`Naikkan urutan ${cert.title}`}
-                                title="Naikkan urutan"
-                                className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[#e4e4e7] bg-white text-[14px] font-bold text-[#18181b] hover:border-[#c82882] hover:text-[#c82882] disabled:cursor-not-allowed disabled:opacity-35"
-                              >
-                                ↑
-                              </button>
-                              <button
-                                type="button"
-                                disabled={idx === filteredCerts.length - 1}
-                                onClick={() => void moveCert(idx, 1)}
-                                aria-label={`Turunkan urutan ${cert.title}`}
-                                title="Turunkan urutan"
-                                className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[#e4e4e7] bg-white text-[14px] font-bold text-[#18181b] hover:border-[#c82882] hover:text-[#c82882] disabled:cursor-not-allowed disabled:opacity-35"
-                              >
-                                ↓
-                              </button>
-                            </>
-                          )}
-                          <button
-                            type="button"
-                            disabled={busyId === cert.id}
-                            onClick={() => void toggleCertPublish(cert)}
-                            className="inline-flex min-h-[44px] cursor-pointer items-center rounded-full border border-[#e4e4e7] bg-white px-3.5 text-[12px] font-bold text-[#52525c] hover:border-[#18181b] hover:text-[#18181b] disabled:opacity-40"
-                          >
-                            {cert.isPublished ? 'Jadikan Draft' : 'Tayangkan'}
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setEditingCert(cert);
-                              setCertModalOpen(true);
-                            }}
-                            className="inline-flex min-h-[44px] cursor-pointer items-center rounded-full border border-[#e4e4e7] bg-white px-4 text-[12px] font-bold text-[#18181b] hover:border-[#c82882] hover:bg-[#fdf2f8] hover:text-[#c82882]"
-                          >
-                            Edit
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              setDeleteTarget({ type: 'certification', item: cert })
-                            }
-                            className="inline-flex min-h-[44px] cursor-pointer items-center rounded-full border border-[#fecdd3] bg-[#fff1f2] px-3.5 text-[12px] font-bold text-[#be123c] hover:bg-[#ffe4e6]"
-                          >
-                            Hapus
-                          </button>
-                        </div>
+                        <RowActions
+                          canReorder={!isFiltered}
+                          isFirst={idx === 0}
+                          isLast={idx === filteredCerts.length - 1}
+                          isPublished={cert.isPublished}
+                          busy={busyId === cert.id}
+                          label={cert.title}
+                          onMoveUp={() => void moveCert(idx, -1)}
+                          onMoveDown={() => void moveCert(idx, 1)}
+                          onTogglePublish={() =>
+                            void togglePublish('certifications', cert.id, !cert.isPublished)
+                          }
+                          onEdit={() => {
+                            setEditingCert(cert);
+                            setCertModalOpen(true);
+                          }}
+                          onDelete={() => setDeleteTarget({ type: 'certification', item: cert })}
+                        />
                       </article>
                     ))}
                   </div>
@@ -946,7 +1113,125 @@ export default function AdminPage() {
               </div>
             )}
 
-            {/* TAB 3: HERO & ABOUT PHOTOS (COMPLETELY SEPARATE) */}
+            {/* TAB 4: EXPERIENCES / TIMELINE */}
+            {activeTab === 'experiences' && (
+              <div className="space-y-4">
+                <div className="flex flex-col gap-3 rounded-[18px] border border-[#e4e4e7] bg-white p-3.5 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex flex-wrap items-center gap-2">
+                    {(['all', 'published', 'draft'] as const).map((st) => (
+                      <button
+                        key={st}
+                        type="button"
+                        onClick={() => setStatusFilter(st)}
+                        className={`min-h-[38px] cursor-pointer rounded-full px-3.5 text-[12px] font-bold transition-colors ${
+                          statusFilter === st
+                            ? 'bg-[#18181b] text-white'
+                            : 'border border-[#e4e4e7] bg-[#fafafa] text-[#52525c] hover:text-[#18181b]'
+                        }`}
+                      >
+                        {st === 'all' ? 'Semua' : st === 'published' ? 'Tayang' : 'Draft'}
+                      </button>
+                    ))}
+                  </div>
+                  <label className="relative block w-full sm:w-[240px]">
+                    <span className="sr-only">Cari pengalaman</span>
+                    <input
+                      type="search"
+                      value={searchQuery}
+                      onChange={(e) => setSearchQuery(e.target.value)}
+                      placeholder="Cari peran atau instansi..."
+                      className="h-10 w-full rounded-full border border-[#d4d4d8] bg-[#fafafa] px-4 text-[13px] font-medium text-[#18181b] placeholder:text-[#71717a] focus:border-[#c82882] focus:bg-white focus:outline-none"
+                    />
+                  </label>
+                </div>
+
+                {filteredExperiences.length === 0 ? (
+                  <EmptyListCard
+                    title={
+                      experiences.length === 0
+                        ? 'Belum ada pengalaman tersimpan'
+                        : 'Tidak ada pengalaman yang cocok'
+                    }
+                    subtitle={
+                      experiences.length === 0
+                        ? 'Tambahkan riwayat pendidikan, organisasi, atau pengalaman pertamamu.'
+                        : 'Reset filter untuk melihat semua pengalaman.'
+                    }
+                    actionLabel={
+                      experiences.length === 0 ? '+ Tambah Pengalaman Pertama' : 'Reset Filter'
+                    }
+                    onAction={() => {
+                      if (experiences.length === 0) {
+                        setEditingExp(null);
+                        setExpModalOpen(true);
+                      } else {
+                        resetFilters();
+                      }
+                    }}
+                  />
+                ) : (
+                  <div className="space-y-3">
+                    {filteredExperiences.map((exp, idx) => (
+                      <article
+                        key={exp.id}
+                        className="flex flex-col gap-4 rounded-[20px] border border-[#e4e4e7] bg-white p-4 shadow-[0_2px_10px_rgba(24,24,27,0.03)] sm:flex-row sm:items-center"
+                      >
+                        <div
+                          style={{ backgroundColor: exp.cardBg }}
+                          className="flex h-14 w-14 shrink-0 items-center justify-center rounded-[16px] border border-[#f472b6]/30"
+                        >
+                          <span
+                            style={{ backgroundColor: exp.badgeBg }}
+                            className="flex h-9 w-9 items-center justify-center rounded-[10px] font-mono text-[11px] font-bold text-white"
+                          >
+                            {exp.badgeText}
+                          </span>
+                        </div>
+
+                        <div className="min-w-0 flex-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="font-mono text-[11px] font-bold text-[#c82882]">
+                              {exp.period}
+                            </span>
+                            <StatusPill published={exp.isPublished} />
+                          </div>
+                          <h3 className="mt-1 truncate text-[16px] font-extrabold text-[#18181b]">
+                            {exp.role}
+                          </h3>
+                          <p className="text-[13px] font-semibold text-[#52525c]">
+                            @ {exp.organization} · {exp.location}
+                          </p>
+                          <p className="mt-0.5 line-clamp-2 text-[13px] text-[#52525c]">
+                            {exp.about}
+                          </p>
+                        </div>
+
+                        <RowActions
+                          canReorder={!isFiltered}
+                          isFirst={idx === 0}
+                          isLast={idx === filteredExperiences.length - 1}
+                          isPublished={exp.isPublished}
+                          busy={busyId === exp.id}
+                          label={exp.role}
+                          onMoveUp={() => void moveExperience(idx, -1)}
+                          onMoveDown={() => void moveExperience(idx, 1)}
+                          onTogglePublish={() =>
+                            void togglePublish('experiences', exp.id, !exp.isPublished)
+                          }
+                          onEdit={() => {
+                            setEditingExp(exp);
+                            setExpModalOpen(true);
+                          }}
+                          onDelete={() => setDeleteTarget({ type: 'experience', item: exp })}
+                        />
+                      </article>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* TAB 5: HERO & ABOUT PHOTOS */}
             {activeTab === 'media' && (
               <SiteMediaManager
                 siteMedia={siteMedia}
@@ -959,11 +1244,30 @@ export default function AdminPage() {
                 onAuthExpired={handleAuthExpired}
               />
             )}
+
+            {/* TAB 6: PROFILE & CV */}
+            {activeTab === 'profile' && (
+              <ProfileCvManager
+                profile={profile}
+                cv={cv}
+                onProfileUpdated={(nextProfile, msg) => {
+                  setProfile(nextProfile);
+                  writePortfolioCache({ profile: nextProfile });
+                  showToast(msg);
+                }}
+                onCvUpdated={(nextCv, msg) => {
+                  setCv(nextCv);
+                  writePortfolioCache({ cv: nextCv });
+                  showToast(msg);
+                }}
+                onAuthExpired={handleAuthExpired}
+              />
+            )}
           </div>
         )}
       </main>
 
-      {/* Modals */}
+      {/* CRUD Modals */}
       <ProjectFormModal
         open={projectModalOpen}
         editingItem={editingProject}
@@ -971,6 +1275,19 @@ export default function AdminPage() {
         onSaved={(nextProjects, msg) => {
           setProjects(nextProjects);
           writePortfolioCache({ projects: nextProjects.filter((p) => p.isPublished) });
+          showToast(msg);
+        }}
+        onAuthExpired={handleAuthExpired}
+      />
+
+      <SkillFormModal
+        open={skillModalOpen}
+        editingItem={editingSkill}
+        existingGroups={skillGroups}
+        onClose={() => setSkillModalOpen(false)}
+        onSaved={(nextSkills, msg) => {
+          setSkills(nextSkills);
+          writePortfolioCache({ skills: nextSkills.filter((s) => s.isPublished) });
           showToast(msg);
         }}
         onAuthExpired={handleAuthExpired}
@@ -990,12 +1307,45 @@ export default function AdminPage() {
         onAuthExpired={handleAuthExpired}
       />
 
+      <ExperienceFormModal
+        open={expModalOpen}
+        editingItem={editingExp}
+        onClose={() => setExpModalOpen(false)}
+        onSaved={(nextExps, msg) => {
+          setExperiences(nextExps);
+          writePortfolioCache({
+            experiences: nextExps.filter((e) => e.isPublished),
+          });
+          showToast(msg);
+        }}
+        onAuthExpired={handleAuthExpired}
+      />
+
       <ConfirmDeleteModal
         open={Boolean(deleteTarget)}
         title={
-          deleteTarget?.type === 'project' ? 'Hapus Proyek?' : 'Hapus Sertifikasi?'
+          deleteTarget?.type === 'project'
+            ? 'Hapus Proyek?'
+            : deleteTarget?.type === 'skill'
+              ? 'Hapus Keahlian?'
+              : deleteTarget?.type === 'experience'
+                ? 'Hapus Pengalaman?'
+                : 'Hapus Sertifikasi?'
         }
-        itemName={deleteTarget?.item.title || ''}
+        itemName={
+          deleteTarget
+            ? deleteTarget.type === 'skill'
+              ? deleteTarget.item.name
+              : deleteTarget.type === 'experience'
+                ? deleteTarget.item.role
+                : deleteTarget.item.title
+            : ''
+        }
+        description={
+          deleteTarget?.type === 'skill' || deleteTarget?.type === 'experience'
+            ? 'Data ini akan dihapus permanen dari portofolio dan tidak bisa dibatalkan.'
+            : undefined
+        }
         loading={deleting}
         onCancel={() => setDeleteTarget(null)}
         onConfirm={() => void confirmDelete()}
@@ -1003,6 +1353,121 @@ export default function AdminPage() {
 
       <ImageLightbox image={lightboxImage} onClose={() => setLightboxImage(null)} />
       <Toast message={toastMessage} />
+    </div>
+  );
+}
+
+function StatusPill({ published }: { published: boolean }) {
+  return (
+    <span
+      className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+        published ? 'bg-[#dcfce7] text-[#166534]' : 'bg-[#f4f4f5] text-[#52525c]'
+      }`}
+    >
+      {published ? 'Tayang' : 'Draft'}
+    </span>
+  );
+}
+
+function EmptyListCard({
+  title,
+  subtitle,
+  actionLabel,
+  onAction,
+}: {
+  title: string;
+  subtitle: string;
+  actionLabel: string;
+  onAction: () => void;
+}) {
+  return (
+    <div className="rounded-[22px] border border-dashed border-[#d4d4d8] bg-white px-6 py-12 text-center">
+      <p className="text-[15px] font-bold text-[#18181b]">{title}</p>
+      <p className="mt-1 text-[13px] text-[#52525c]">{subtitle}</p>
+      <button
+        type="button"
+        onClick={onAction}
+        className="mt-4 inline-flex min-h-[44px] cursor-pointer items-center rounded-full bg-[#c82882] px-5 text-[13px] font-bold text-white hover:bg-[#ec4899]"
+      >
+        {actionLabel}
+      </button>
+    </div>
+  );
+}
+
+function RowActions({
+  canReorder,
+  isFirst,
+  isLast,
+  isPublished,
+  busy,
+  label,
+  onMoveUp,
+  onMoveDown,
+  onTogglePublish,
+  onEdit,
+  onDelete,
+}: {
+  canReorder: boolean;
+  isFirst: boolean;
+  isLast: boolean;
+  isPublished: boolean;
+  busy: boolean;
+  label: string;
+  onMoveUp: () => void;
+  onMoveDown: () => void;
+  onTogglePublish: () => void;
+  onEdit: () => void;
+  onDelete: () => void;
+}) {
+  return (
+    <div className="flex flex-wrap items-center gap-1.5 sm:shrink-0">
+      {canReorder && (
+        <>
+          <button
+            type="button"
+            disabled={isFirst}
+            onClick={onMoveUp}
+            aria-label={`Naikkan urutan ${label}`}
+            title="Naikkan urutan"
+            className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[#e4e4e7] bg-white text-[14px] font-bold text-[#18181b] hover:border-[#c82882] hover:text-[#c82882] disabled:cursor-not-allowed disabled:opacity-35"
+          >
+            ↑
+          </button>
+          <button
+            type="button"
+            disabled={isLast}
+            onClick={onMoveDown}
+            aria-label={`Turunkan urutan ${label}`}
+            title="Turunkan urutan"
+            className="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border border-[#e4e4e7] bg-white text-[14px] font-bold text-[#18181b] hover:border-[#c82882] hover:text-[#c82882] disabled:cursor-not-allowed disabled:opacity-35"
+          >
+            ↓
+          </button>
+        </>
+      )}
+      <button
+        type="button"
+        disabled={busy}
+        onClick={onTogglePublish}
+        className="inline-flex min-h-[44px] cursor-pointer items-center rounded-full border border-[#e4e4e7] bg-white px-3.5 text-[12px] font-bold text-[#52525c] hover:border-[#18181b] hover:text-[#18181b] disabled:opacity-40"
+      >
+        {isPublished ? 'Draft' : 'Tayang'}
+      </button>
+      <button
+        type="button"
+        onClick={onEdit}
+        className="inline-flex min-h-[44px] cursor-pointer items-center rounded-full border border-[#e4e4e7] bg-white px-4 text-[12px] font-bold text-[#18181b] hover:border-[#c82882] hover:bg-[#fdf2f8] hover:text-[#c82882]"
+      >
+        Edit
+      </button>
+      <button
+        type="button"
+        onClick={onDelete}
+        className="inline-flex min-h-[44px] cursor-pointer items-center rounded-full border border-[#fecdd3] bg-[#fff1f2] px-3.5 text-[12px] font-bold text-[#be123c] hover:bg-[#ffe4e6]"
+      >
+        Hapus
+      </button>
     </div>
   );
 }

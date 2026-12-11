@@ -6,7 +6,12 @@ import iconHistorySvg from '../assets/figma/icon-history.svg';
 import iconChevronLeftSvg from '../assets/figma/icon-chevron-left.svg';
 import iconChevronRightSvg from '../assets/figma/icon-chevron-right.svg';
 
-export function RecentExperience() {
+interface RecentExperienceProps {
+  experiences?: ExperienceItem[];
+}
+
+export function RecentExperience({ experiences = EXPERIENCES }: RecentExperienceProps) {
+  const items = experiences.length > 0 ? experiences : EXPERIENCES;
   const [activeIndex, setActiveIndex] = useState(0);
   const [detailRole, setDetailRole] = useState<ExperienceItem | null>(null);
   const [canScrollLeft, setCanScrollLeft] = useState(false);
@@ -21,9 +26,10 @@ export function RecentExperience() {
     startScrollLeft: 0,
   });
 
-  const activeRole = EXPERIENCES[activeIndex];
-  const counterLabel = `${String(activeIndex + 1).padStart(2, '0')} / ${String(
-    EXPERIENCES.length
+  const safeIndex = Math.min(activeIndex, Math.max(0, items.length - 1));
+  const activeRole = items[safeIndex];
+  const counterLabel = `${String(safeIndex + 1).padStart(2, '0')} / ${String(
+    items.length
   ).padStart(2, '0')}`;
 
   const updateScrollArrows = useCallback(() => {
@@ -267,8 +273,8 @@ export function RecentExperience() {
           isDragging ? 'cursor-grabbing' : 'cursor-grab'
         }`}
       >
-        {EXPERIENCES.map((item, idx) => {
-          const isSelected = idx === activeIndex;
+        {items.map((item, idx) => {
+          const isSelected = idx === safeIndex;
           return (
             <motion.button
               key={item.id}

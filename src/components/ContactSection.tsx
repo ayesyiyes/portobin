@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { motion } from 'framer-motion';
-import { AYSKA_PROFILE } from '../data/ayska';
+import { AYSKA_PROFILE, DEFAULT_PROFILE } from '../data/ayska';
+import type { ProfileConfig } from '../types/portfolio';
 import iconLinkedinSvg from '../assets/figma/icon-linkedin.svg';
 import iconInstagramSvg from '../assets/figma/icon-instagram.svg';
 import iconMailSvg from '../assets/figma/icon-mail.svg';
@@ -8,6 +9,7 @@ import iconCopySvg from '../assets/figma/icon-copy.svg';
 import iconPhoneSvg from '../assets/figma/icon-phone.svg';
 
 interface ContactSectionProps {
+  profile?: ProfileConfig;
   heroImageUrl?: string;
   mediaReady?: boolean;
   onCopy: (value: string, label: string) => void;
@@ -23,6 +25,7 @@ const DODGE_BUBBLES = [
 ];
 
 export function ContactSection({
+  profile = DEFAULT_PROFILE,
   heroImageUrl = AYSKA_PROFILE.photoUrl,
   mediaReady = true,
   onCopy,
@@ -164,7 +167,7 @@ export function ContactSection({
             {/* Real verified social pills (Instagram, LinkedIn, WhatsApp, Email) */}
             <div className="flex flex-wrap items-center gap-2.5">
               <a
-                href={AYSKA_PROFILE.instagramUrl}
+                href={profile.instagramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#deded9] bg-white px-4 py-2 text-[13px] font-bold text-[#111111] shadow-[0_1px_2px_rgba(0,0,0,0.05)] transition-colors hover:border-[#ec4899] hover:text-[#c82882]"
@@ -174,7 +177,7 @@ export function ContactSection({
               </a>
 
               <a
-                href={AYSKA_PROFILE.linkedinUrl}
+                href={profile.linkedinUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#deded9] bg-white px-4 py-2 text-[13px] font-bold text-[#111111] shadow-[0_1px_2px_rgba(0,0,0,0.05)] transition-colors hover:border-[#ec4899] hover:text-[#c82882]"
@@ -184,7 +187,7 @@ export function ContactSection({
               </a>
 
               <a
-                href={AYSKA_PROFILE.whatsappUrl}
+                href={profile.whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#deded9] bg-white px-4 py-2 text-[13px] font-bold text-[#111111] shadow-[0_1px_2px_rgba(0,0,0,0.05)] transition-colors hover:border-[#ec4899] hover:text-[#c82882]"
@@ -194,7 +197,7 @@ export function ContactSection({
               </a>
 
               <a
-                href={`mailto:${AYSKA_PROFILE.email}`}
+                href={`mailto:${profile.email}`}
                 className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#deded9] bg-white px-4 py-2 text-[13px] font-bold text-[#111111] shadow-[0_1px_2px_rgba(0,0,0,0.05)] transition-colors hover:border-[#ec4899] hover:text-[#c82882]"
               >
                 <img src={iconMailSvg} alt="" aria-hidden="true" className="h-[15px] w-[15px]" />
@@ -215,13 +218,13 @@ export function ContactSection({
                   className="h-4 w-4 shrink-0"
                 />
                 <span className="truncate text-[14px] font-bold text-[#111111]">
-                  {AYSKA_PROFILE.email}
+                  {profile.email}
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() =>
-                  handleCopyField('email', AYSKA_PROFILE.email, 'Email disalin ke clipboard')
+                  handleCopyField('email', profile.email, 'Email disalin ke clipboard')
                 }
                 aria-label="Salin alamat email Ayska"
                 className="inline-flex h-11 min-w-[44px] shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl px-2.5 text-[12px] font-bold text-[#18181b] transition-colors hover:bg-[#f4f4f5]"
@@ -244,7 +247,7 @@ export function ContactSection({
                   className="h-4 w-4 shrink-0"
                 />
                 <span className="truncate text-[14px] font-bold text-[#111111]">
-                  {AYSKA_PROFILE.phoneDisplay}
+                  {profile.phoneDisplay}
                 </span>
               </div>
               <button
@@ -252,7 +255,7 @@ export function ContactSection({
                 onClick={() =>
                   handleCopyField(
                     'phone',
-                    AYSKA_PROFILE.phoneRaw,
+                    profile.phoneRaw,
                     'Nomor telepon disalin ke clipboard'
                   )
                 }

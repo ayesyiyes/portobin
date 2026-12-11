@@ -1,6 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { MotionConfig } from 'framer-motion';
-import { AYSKA_PROFILE } from './data/ayska';
 import { usePortfolioData } from './hooks/usePortfolioData';
 import { useDynamicFavicon } from './hooks/useDynamicFavicon';
 import { FlightPathOverlay } from './components/FlightPathOverlay';
@@ -14,6 +13,7 @@ import { Footer } from './components/Footer';
 import { FloatingAvatarMenu } from './components/FloatingAvatarMenu';
 import { ResumeModal } from './components/ResumeModal';
 import { Toast } from './components/Toast';
+import { FolderDetailPage } from './pages/FolderDetailPage';
 
 const AdminPage = lazy(() => import('./pages/AdminPage'));
 
@@ -21,10 +21,40 @@ function isAdminPath(pathname: string): boolean {
   return pathname === '/admin' || pathname.startsWith('/admin/');
 }
 
-function PublicPortfolio() {
-  const { siteMedia, projects, certifications, mediaReady } = usePortfolioData();
+function getFolderFromPath(pathname: string): FolderKey | null {
+  const clean = pathname.replace(/\/+$/, '') || '/';
+  if (clean === '/projects') return 'projects';
+  if (clean === '/skills') return 'skills';
+  if (clean === '/certs') return 'certs';
+  return null;
+}
+
+const FOLDER_TO_PATH: Record<FolderKey, string> = {
+  projects: '/projects',
+  skills: '/skills',
+  certs: '/certs',
+};
+
+function PublicSite({
+  pathname,
+  onNavigate,
+}: {
+  pathname: string;
+  onNavigate: (path: string) => void;
+}) {
+  const {
+    profile,
+    cv,
+    siteMedia,
+    projects,
+    skills,
+    certifications,
+    experiences,
+    mediaReady,
+  } = usePortfolioData();
+
   useDynamicFavicon(mediaReady ? siteMedia.heroImageUrl : null);
-  const [activeFolderModal, setActiveFolderModal] = useState<FolderKey | null>(null);
+
   const [resumeOpen, setResumeOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const toastTimerRef = useRef<number | null>(null);
@@ -62,15 +92,30 @@ function PublicPortfolio() {
     [showToast]
   );
 
-  const handleSelectHeroCategory = useCallback((folder: FolderKey) => {
-    const foldersEl = document.getElementById('folders');
-    if (foldersEl) {
-      foldersEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-    window.setTimeout(() => {
-      setActiveFolderModal(folder);
-    }, 360);
-  }, []);
+  const activeFolderPage = getFolderFromPath(pathname);
+
+  if (activeFolderPage) {
+    return (
+      <>
+        <FolderDetailPage
+          folderKey={activeFolderPage}
+          profile={profile}
+          projects={projects}
+          skills={skills}
+          certifications={certifications}
+          onNavigate={onNavigate}
+          onOpenResume={() => setResumeOpen(true)}
+        />
+        <ResumeModal
+          open={resumeOpen}
+          onClose={() => setResumeOpen(false)}
+          cv={cv}
+          email={profile.email}
+        />
+        <Toast message={toastMessage} />
+      </>
+    );
+  }
 
   return (
     <div className="relative min-h-screen w-full overflow-x-clip bg-white text-[#18181b]">
@@ -87,30 +132,28 @@ function PublicPortfolio() {
       {/* Main Sections matching Figma vertical flow */}
       <main id="main-content" className="relative z-10">
         <Hero
+          profile={profile}
           heroImageUrl={siteMedia.heroImageUrl}
           heroImageAlt={siteMedia.heroImageAlt}
           mediaReady={mediaReady}
-          onSelectCategory={handleSelectHeroCategory}
+          onSelectCategory={(folder) => onNavigate(FOLDER_TO_PATH[folder])}
           onCopyEmail={() =>
-            copyToClipboard(
-              AYSKA_PROFILE.email,
-              `Email disalin: ${AYSKA_PROFILE.email}`
-            )
+            copyToClipboard(profile.email, `Email disalin: ${profile.email}`)
           }
           onShowToast={showToast}
         />
 
         <FeaturedFolders
           projects={projects}
+          skills={skills}
           certifications={certifications}
-          activeFolderModal={activeFolderModal}
-          onOpenFolder={(folder) => setActiveFolderModal(folder)}
-          onCloseFolder={() => setActiveFolderModal(null)}
+          onOpenFolder={(folder) => onNavigate(FOLDER_TO_PATH[folder])}
         />
 
-        <RecentExperience />
+        <RecentExperience experiences={experiences} />
 
         <AboutSection
+          profile={profile}
           aboutImageUrl={siteMedia.aboutImageUrl}
           aboutImageAlt={siteMedia.aboutImageAlt}
           aboutCaption={siteMedia.aboutCaption}
@@ -118,6 +161,7 @@ function PublicPortfolio() {
         />
 
         <ContactSection
+          profile={profile}
           heroImageUrl={siteMedia.heroImageUrl}
           mediaReady={mediaReady}
           onCopy={copyToClipboard}
@@ -125,18 +169,17 @@ function PublicPortfolio() {
       </main>
 
       {/* Footer */}
-      <Footer />
+      <Footer profile={profile} />
 
-      {/* Floating Bottom-Right Avatar Menu */}
+      {/* Floating Bottom-Right Hand-Drawn Star Menu */}
       <FloatingAvatarMenu onOpenResume={() => setResumeOpen(true)} />
 
-      {/* Printable Resume Modal */}
+      {/* Uploaded CV Popup Modal */}
       <ResumeModal
         open={resumeOpen}
         onClose={() => setResumeOpen(false)}
-        heroImageUrl={siteMedia.heroImageUrl}
-        projects={projects}
-        certifications={certifications}
+        cv={cv}
+        email={profile.email}
       />
 
       {/* Toast Feedback */}
@@ -156,6 +199,15 @@ export default function App() {
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
+  const navigate = useCallback((nextPath: string) => {
+    if (typeof window === 'undefined') return;
+    if (window.location.pathname !== nextPath) {
+      window.history.pushState({}, '', nextPath);
+      setPathname(nextPath);
+    }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, []);
+
   return (
     <MotionConfig reducedMotion="user">
       {isAdminPath(pathname) ? (
@@ -171,7 +223,7 @@ export default function App() {
           <AdminPage />
         </Suspense>
       ) : (
-        <PublicPortfolio />
+        <PublicSite pathname={pathname} onNavigate={navigate} />
       )}
     </MotionConfig>
   );

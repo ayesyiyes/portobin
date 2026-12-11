@@ -9,8 +9,11 @@ const API_ROUTE_MAP: Record<string, string> = {
   '/api/auth': 'api/auth.ts',
   '/api/portfolio': 'api/portfolio.ts',
   '/api/admin/projects': 'api/admin/projects.ts',
+  '/api/admin/skills': 'api/admin/skills.ts',
   '/api/admin/certifications': 'api/admin/certifications.ts',
+  '/api/admin/experiences': 'api/admin/experiences.ts',
   '/api/admin/media': 'api/admin/media.ts',
+  '/api/admin/profile': 'api/admin/profile.ts',
   '/api/admin/upload': 'api/admin/upload.ts',
 };
 

@@ -9,15 +9,30 @@ import {
 } from '../_lib/storage.js';
 
 const MAX_FILE_BYTES = 4 * 1024 * 1024; // 4 MB (safely below 4.5 MB Vercel Function body cap)
-const ALLOWED_FOLDERS = new Set(['hero', 'about', 'projects', 'certs']);
+const ALLOWED_FOLDERS = new Set(['hero', 'about', 'projects', 'certs', 'cv']);
 
-interface DetectedImageType {
-  ext: 'jpg' | 'png' | 'webp';
-  mime: 'image/jpeg' | 'image/png' | 'image/webp';
+interface DetectedFileType {
+  ext: 'jpg' | 'png' | 'webp' | 'pdf';
+  mime: 'image/jpeg' | 'image/png' | 'image/webp' | 'application/pdf';
 }
 
-function detectImageByMagicBytes(bytes: Uint8Array): DetectedImageType | null {
+function detectFileByMagicBytes(
+  bytes: Uint8Array,
+  allowPdf: boolean
+): DetectedFileType | null {
   if (bytes.length < 12) return null;
+
+  // PDF: %PDF- (25 50 44 46 2D)
+  if (
+    allowPdf &&
+    bytes[0] === 0x25 &&
+    bytes[1] === 0x50 &&
+    bytes[2] === 0x44 &&
+    bytes[3] === 0x46 &&
+    bytes[4] === 0x2d
+  ) {
+    return { ext: 'pdf', mime: 'application/pdf' };
+  }
 
   // JPEG: FF D8 FF
   if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) {
@@ -81,16 +96,16 @@ export async function POST(request: Request): Promise<Response> {
       : 'projects';
 
   if (!(file instanceof File)) {
-    return jsonResponse({ error: 'File gambar tidak ditemukan.' }, 400);
+    return jsonResponse({ error: 'File tidak ditemukan.' }, 400);
   }
 
   if (file.size === 0) {
-    return jsonResponse({ error: 'File gambar kosong.' }, 400);
+    return jsonResponse({ error: 'File kosong.' }, 400);
   }
 
   if (file.size > MAX_FILE_BYTES) {
     return jsonResponse(
-      { error: 'Ukuran gambar melebihi batas 4 MB setelah kompresi.' },
+      { error: 'Ukuran file melebihi batas maksimal 4 MB.' },
       413
     );
   }
@@ -98,11 +113,16 @@ export async function POST(request: Request): Promise<Response> {
   try {
     const arrayBuffer = await file.arrayBuffer();
     const bytes = new Uint8Array(arrayBuffer);
-    const detected = detectImageByMagicBytes(bytes);
+    const allowPdf = folder === 'cv';
+    const detected = detectFileByMagicBytes(bytes, allowPdf);
 
     if (!detected) {
       return jsonResponse(
-        { error: 'Format file tidak didukung. Gunakan gambar JPG, PNG, atau WebP.' },
+        {
+          error: allowPdf
+            ? 'Format CV tidak didukung. Gunakan file PDF, JPG, PNG, atau WebP.'
+            : 'Format file tidak didukung. Gunakan gambar JPG, PNG, atau WebP.',
+        },
         400
       );
     }
@@ -120,11 +140,12 @@ export async function POST(request: Request): Promise<Response> {
       url: blob.url,
       pathname: blob.pathname,
       contentType: detected.mime,
+      fileName: file.name || `file.${detected.ext}`,
       size: bytes.byteLength,
     });
   } catch (err) {
     console.error('[api/admin/upload] POST error:', err);
-    return jsonResponse({ error: 'Gagal mengunggah gambar ke Vercel Blob.' }, 500);
+    return jsonResponse({ error: 'Gagal mengunggah file ke Vercel Blob.' }, 500);
   }
 }
 
@@ -135,7 +156,7 @@ export async function DELETE(request: Request): Promise<Response> {
   const url = new URL(request.url);
   const targetUrl = (url.searchParams.get('url') || '').trim();
   if (!isManagedBlobUrl(targetUrl)) {
-    return jsonResponse({ error: 'URL gambar tidak valid untuk dihapus.' }, 400);
+    return jsonResponse({ error: 'URL file tidak valid untuk dihapus.' }, 400);
   }
 
   try {
@@ -148,6 +169,6 @@ export async function DELETE(request: Request): Promise<Response> {
     return jsonResponse({ deleted: true });
   } catch (err) {
     console.error('[api/admin/upload] DELETE error:', err);
-    return jsonResponse({ error: 'Gagal membersihkan gambar sementara.' }, 500);
+    return jsonResponse({ error: 'Gagal membersihkan file sementara.' }, 500);
   }
 }
