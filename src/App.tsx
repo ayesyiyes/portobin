@@ -110,7 +110,6 @@ function PublicSite({
           open={resumeOpen}
           onClose={() => setResumeOpen(false)}
           cv={cv}
-          email={profile.email}
         />
         <Toast message={toastMessage} />
       </>
@@ -179,7 +178,6 @@ function PublicSite({
         open={resumeOpen}
         onClose={() => setResumeOpen(false)}
         cv={cv}
-        email={profile.email}
       />
 
       {/* Toast Feedback */}
