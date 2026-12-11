@@ -150,7 +150,7 @@ export function AdminLogin({ onSuccess, sessionNotice }: AdminLoginProps) {
             href="/"
             className="inline-flex min-h-[40px] items-center text-[13px] font-semibold text-[#52525c] transition-colors hover:text-[#c82882]"
           >
-            ← Kembali ke website portofolio
+            Kembali ke website portofolio
           </a>
         </div>
       </div>

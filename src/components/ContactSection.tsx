@@ -149,7 +149,7 @@ export function ContactSection({
         {/* Right: Contact Heading + Verified Contact Card matching node 1:424 */}
         <div className="flex flex-col items-start">
           <p className="font-hand text-[19px] font-bold leading-6 text-[#ec4899]">
-            go on, move cursor over the avatar ←
+            go on, move cursor over the avatar
           </p>
 
           {/* Large muted display heading with WCAG AA Large Text ratio (3.38:1) */}
