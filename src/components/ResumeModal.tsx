@@ -66,7 +66,7 @@ export function ResumeModal({
                   CV / Resume
                 </h2>
                 <p className="truncate text-[12px] font-medium text-[#52525c]">
-                  {cv.url ? cv.fileName || 'CV Ayska Eveline Ikbar' : 'Ayska Eveline Ikbar'}
+                  Ayska Eveline Ikbar
                 </p>
               </div>
               <div className="flex items-center gap-2">
@@ -97,6 +97,7 @@ export function ResumeModal({
                 {isPdf ? (
                   <div className="flex h-full flex-col">
                     <iframe
+                      key={cv.url}
                       src={cv.url}
                       title="CV Ayska Eveline Ikbar"
                       className="h-[74dvh] w-full bg-white"
@@ -117,6 +118,7 @@ export function ResumeModal({
                 ) : (
                   <div className="flex justify-center p-4 sm:p-6">
                     <img
+                      key={cv.url}
                       src={cv.url}
                       alt="CV Ayska Eveline Ikbar"
                       className="max-h-[76dvh] max-w-full rounded-[12px] object-contain shadow-[0_8px_24px_rgba(0,0,0,0.12)]"

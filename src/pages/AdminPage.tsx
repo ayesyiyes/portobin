@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   DEFAULT_CV,
   DEFAULT_PROFILE,
@@ -17,6 +17,7 @@ import type {
 import { Toast } from '../components/Toast';
 import { useDynamicFavicon } from '../hooks/useDynamicFavicon';
 import { readPortfolioCache, writePortfolioCache } from '../hooks/usePortfolioData';
+import { useToast } from '../hooks/useToast';
 import { ImageLightbox, type LightboxImage } from '../components/ImageLightbox';
 import { AdminLogin } from '../components/admin/AdminLogin';
 import { ProjectFormModal } from '../components/admin/ProjectFormModal';
@@ -89,14 +90,7 @@ export default function AdminPage() {
   const [busyId, setBusyId] = useState<string | null>(null);
   const [lightboxImage, setLightboxImage] = useState<LightboxImage | null>(null);
 
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
-  const toastTimerRef = useRef<number | null>(null);
-
-  const showToast = useCallback((msg: string) => {
-    setToastMessage(msg);
-    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
-    toastTimerRef.current = window.setTimeout(() => setToastMessage(null), 2800);
-  }, []);
+  const { toastMessage, showToast } = useToast();
 
   // Prevent search engines from indexing /admin
   useEffect(() => {
@@ -498,7 +492,6 @@ export default function AdminPage() {
       return (
         s.name.toLowerCase().includes(query) ||
         s.group.toLowerCase().includes(query) ||
-        s.level.toLowerCase().includes(query) ||
         s.description.toLowerCase().includes(query)
       );
     });
@@ -934,9 +927,6 @@ export default function AdminPage() {
                           <div className="flex flex-wrap items-center gap-2">
                             <span className="rounded-full border border-[#f9a8d4] bg-[#fdf2f8] px-2.5 py-0.5 text-[11px] font-bold text-[#c82882]">
                               {skill.group}
-                            </span>
-                            <span className="rounded-full bg-[#f4f4f5] px-2.5 py-0.5 text-[11px] font-bold text-[#3f3f46]">
-                              {skill.level}
                             </span>
                             <StatusPill published={skill.isPublished} />
                           </div>

@@ -139,7 +139,7 @@ export function FeaturedFolders({
         </div>
 
         {/* 3-Column Interactive Mac Folder Grid matching node 1:145 */}
-        <div className="mt-10 grid grid-cols-1 gap-8 md:grid-cols-2 lg:grid-cols-3 lg:gap-10">
+        <div className="mt-8 grid grid-cols-1 gap-5 sm:mt-10 md:grid-cols-2 md:gap-7 lg:grid-cols-3 lg:gap-10">
           {folders.map((folder, index) => {
             const isHovered = hoveredKey === folder.key;
             return (
@@ -241,8 +241,8 @@ export function FeaturedFolders({
                   </div>
                 </button>
 
-                {/* Fixed-height preview slot: zero layout shift so background flight path stays rock-solid */}
-                <div className="mt-3 h-[152px] overflow-hidden pt-2">
+                {/* Desktop-only fixed-height hover preview slot: zero wasted gap on mobile, zero layout shift on desktop */}
+                <div className="hidden lg:mt-3 lg:block lg:h-[152px] lg:overflow-hidden lg:pt-2">
                   {isHovered && (
                     <motion.div
                       key="items"

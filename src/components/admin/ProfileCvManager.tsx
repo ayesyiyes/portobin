@@ -242,6 +242,7 @@ export function ProfileCvManager({
             <div className="overflow-hidden rounded-[18px] border border-[#e4e4e7] bg-[#f4f4f5]">
               {isPdf ? (
                 <iframe
+                  key={cv.url}
                   src={cv.url}
                   title="Pratinjau CV PDF"
                   className="h-[480px] w-full bg-white"
@@ -249,6 +250,7 @@ export function ProfileCvManager({
               ) : (
                 <div className="flex max-h-[520px] justify-center overflow-auto p-4">
                   <img
+                    key={cv.url}
                     src={cv.url}
                     alt="Pratinjau CV Ayska"
                     className="max-w-full rounded-[10px] object-contain shadow-sm"

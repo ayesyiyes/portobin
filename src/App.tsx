@@ -1,7 +1,8 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { MotionConfig } from 'framer-motion';
 import { usePortfolioData } from './hooks/usePortfolioData';
 import { useDynamicFavicon } from './hooks/useDynamicFavicon';
+import { useToast } from './hooks/useToast';
 import { FlightPathOverlay } from './components/FlightPathOverlay';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
@@ -56,18 +57,7 @@ function PublicSite({
   useDynamicFavicon(mediaReady ? siteMedia.heroImageUrl : null);
 
   const [resumeOpen, setResumeOpen] = useState(false);
-  const [toastMessage, setToastMessage] = useState<string | null>(null);
-  const toastTimerRef = useRef<number | null>(null);
-
-  const showToast = useCallback((message: string) => {
-    setToastMessage(message);
-    if (toastTimerRef.current) {
-      window.clearTimeout(toastTimerRef.current);
-    }
-    toastTimerRef.current = window.setTimeout(() => {
-      setToastMessage(null);
-    }, 2400);
-  }, []);
+  const { toastMessage, showToast } = useToast();
 
   const copyToClipboard = useCallback(
     async (value: string, successLabel: string) => {

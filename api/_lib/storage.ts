@@ -27,7 +27,8 @@ import {
   PROJECT_ACCENT_PRESETS,
 } from '../../src/types/portfolio.js';
 
-const MANIFEST_PATHNAME = 'portfolio/data.json';
+const LEGACY_MANIFEST_PATHNAME = 'portfolio/data.json';
+const MANIFEST_PREFIX = 'portfolio/manifest/';
 
 const VALID_PROJECT_CATEGORIES: ProjectCategory[] = ['ML', 'Web', 'Product', 'Data', 'UI/UX'];
 const VALID_PREVIEW_TYPES: ProjectPreviewType[] = ['ml', 'food', 'batik'];
@@ -183,24 +184,47 @@ export async function readPortfolioStore(): Promise<PortfolioStoreData> {
     return createSeedStoreData();
   }
 
-  const listed = await list({ prefix: MANIFEST_PATHNAME, limit: 5 });
-  const manifestBlob = listed.blobs.find((b) => b.pathname === MANIFEST_PATHNAME);
-
-  if (!manifestBlob) {
-    const seed = createSeedStoreData();
-    await writePortfolioStore(seed);
-    return seed;
+  // Strongly consistent metadata list: always picks the newest immutable manifest URL (zero CDN staleness)
+  const listed = await list({ prefix: MANIFEST_PREFIX, limit: 50 });
+  if (listed.blobs.length > 0) {
+    const sorted = [...listed.blobs].sort((a, b) =>
+      b.pathname.localeCompare(a.pathname)
+    );
+    const latest = sorted[0];
+    const res = await fetch(latest.url, { cache: 'no-store' });
+    if (!res.ok) {
+      throw new Error(`Gagal membaca manifest portofolio (${res.status})`);
+    }
+    const parsed = (await res.json()) as Partial<PortfolioStoreData>;
+    return normalizeStoreData(parsed);
   }
 
-  const res = await fetch(`${manifestBlob.url}?v=${Date.now()}`, {
-    cache: 'no-store',
-  });
-  if (!res.ok) {
-    throw new Error(`Gagal membaca manifest portofolio (${res.status})`);
+  // One-time seamless migration from legacy overwritten portfolio/data.json
+  const legacyList = await list({ prefix: LEGACY_MANIFEST_PATHNAME, limit: 5 });
+  const legacyBlob = legacyList.blobs.find(
+    (b) => b.pathname === LEGACY_MANIFEST_PATHNAME
+  );
+
+  if (legacyBlob) {
+    const res = await fetch(`${legacyBlob.url}?v=${Date.now()}`, {
+      cache: 'no-store',
+    });
+    if (res.ok) {
+      const parsed = (await res.json()) as Partial<PortfolioStoreData>;
+      const migrated = normalizeStoreData(parsed);
+      await writePortfolioStore(migrated);
+      try {
+        await del(legacyBlob.url);
+      } catch {
+        // Ignore cleanup failure on legacy file
+      }
+      return migrated;
+    }
   }
 
-  const parsed = (await res.json()) as Partial<PortfolioStoreData>;
-  return normalizeStoreData(parsed);
+  const seed = createSeedStoreData();
+  await writePortfolioStore(seed);
+  return seed;
 }
 
 export async function writePortfolioStore(data: PortfolioStoreData): Promise<PortfolioStoreData> {
@@ -210,13 +234,29 @@ export async function writePortfolioStore(data: PortfolioStoreData): Promise<Por
     updatedAt: new Date().toISOString(),
   };
 
-  await put(MANIFEST_PATHNAME, JSON.stringify(next, null, 2), {
+  // Write a brand-new immutable manifest blob so Vercel Blob CDN NEVER serves stale overwrites
+  const stamp = String(Date.now()).padStart(15, '0');
+  const ver = String(next.version).padStart(8, '0');
+  const pathname = `${MANIFEST_PREFIX}v-${stamp}-${ver}.json`;
+
+  const created = await put(pathname, JSON.stringify(next, null, 2), {
     access: 'public',
-    addRandomSuffix: false,
-    allowOverwrite: true,
+    addRandomSuffix: true,
     contentType: 'application/json',
-    cacheControlMaxAge: 0,
   });
+
+  // Clean up older manifest blobs in the background (keep only the newly written one)
+  try {
+    const existing = await list({ prefix: MANIFEST_PREFIX, limit: 50 });
+    const oldUrls = existing.blobs
+      .filter((b) => b.url !== created.url)
+      .map((b) => b.url);
+    if (oldUrls.length > 0) {
+      await del(oldUrls);
+    }
+  } catch (err) {
+    console.error('[manifest-cleanup] Gagal membersihkan manifest lama:', err);
+  }
 
   return next;
 }

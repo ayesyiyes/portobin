@@ -43,7 +43,6 @@ export function ProjectFormModal({
   const [imageAlt, setImageAlt] = useState('');
   const [demoUrl, setDemoUrl] = useState('');
   const [repoUrl, setRepoUrl] = useState('');
-  const [statusNote, setStatusNote] = useState('');
   const [accentIndex, setAccentIndex] = useState(0);
   const [previewType, setPreviewType] = useState<ProjectPreviewType>('ml');
   const [isPublished, setIsPublished] = useState(true);
@@ -70,7 +69,6 @@ export function ProjectFormModal({
       setImageAlt(editingItem.imageAlt);
       setDemoUrl(editingItem.demoUrl || '');
       setRepoUrl(editingItem.repoUrl || '');
-      setStatusNote(editingItem.statusNote || '');
       const presetIdx = PROJECT_ACCENT_PRESETS.findIndex(
         (p) => p.accentBg === editingItem.accentBg
       );
@@ -89,7 +87,6 @@ export function ProjectFormModal({
       setImageAlt('');
       setDemoUrl('');
       setRepoUrl('');
-      setStatusNote('');
       setAccentIndex(0);
       setPreviewType('ml');
       setIsPublished(true);
@@ -172,7 +169,7 @@ export function ProjectFormModal({
         accentBg: preset.accentBg,
         accentColor: preset.accentColor,
         previewType,
-        statusNote: statusNote.trim(),
+        statusNote: '',
         imageUrl,
         imageAlt: imageAlt.trim() || `Pratinjau proyek ${title.trim()}`,
         demoUrl: demoUrl.trim() || null,
@@ -531,24 +528,6 @@ export function ProjectFormModal({
                       className="mt-1.5 h-11 w-full rounded-[12px] border border-[#d4d4d8] bg-white px-3.5 text-[13px] text-[#18181b] focus:border-[#c82882] focus:outline-none"
                     />
                   </div>
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="proj-status-note"
-                    className="block text-[13px] font-bold text-[#18181b]"
-                  >
-                    Catatan Status (Opsional, tampil jika link belum ada)
-                  </label>
-                  <input
-                    id="proj-status-note"
-                    type="text"
-                    maxLength={140}
-                    value={statusNote}
-                    onChange={(e) => setStatusNote(e.target.value)}
-                    placeholder="Contoh: Dokumentasi studi kasus segera tersedia"
-                    className="mt-1.5 h-11 w-full rounded-[12px] border border-[#d4d4d8] bg-white px-3.5 text-[13px] text-[#18181b] focus:border-[#c82882] focus:outline-none"
-                  />
                 </div>
 
                 {/* Badge Accent & Fallback Style */}

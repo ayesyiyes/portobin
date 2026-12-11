@@ -4,7 +4,6 @@ import { AnimatePresence, motion } from 'framer-motion';
 import {
   DEFAULT_SKILL_GROUPS,
   type SkillItem,
-  type SkillLevel,
 } from '../../types/portfolio';
 
 interface SkillFormModalProps {
@@ -16,8 +15,6 @@ interface SkillFormModalProps {
   onAuthExpired: () => void;
 }
 
-const LEVELS: SkillLevel[] = ['Basic', 'Intermediate', 'Advanced'];
-
 export function SkillFormModal({
   open,
   editingItem,
@@ -27,7 +24,6 @@ export function SkillFormModal({
   onAuthExpired,
 }: SkillFormModalProps) {
   const [name, setName] = useState('');
-  const [level, setLevel] = useState<SkillLevel>('Intermediate');
   const [group, setGroup] = useState('Web Development');
   const [description, setDescription] = useState('');
   const [isPublished, setIsPublished] = useState(true);
@@ -43,13 +39,11 @@ export function SkillFormModal({
     setError(null);
     if (editingItem) {
       setName(editingItem.name);
-      setLevel(editingItem.level);
       setGroup(editingItem.group);
       setDescription(editingItem.description || '');
       setIsPublished(editingItem.isPublished);
     } else {
       setName('');
-      setLevel('Intermediate');
       setGroup('Web Development');
       setDescription('');
       setIsPublished(true);
@@ -83,7 +77,7 @@ export function SkillFormModal({
         body: JSON.stringify({
           id: editingItem?.id,
           name: name.trim(),
-          level,
+          level: editingItem?.level || 'Intermediate',
           group: group.trim(),
           description: description.trim(),
           isPublished,
@@ -180,31 +174,6 @@ export function SkillFormModal({
                     placeholder="Contoh: React & TypeScript, Laravel, Python"
                     className="mt-1.5 h-11 w-full rounded-[12px] border border-[#d4d4d8] bg-white px-3.5 text-[14px] text-[#18181b] focus:border-[#c82882] focus:outline-none"
                   />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="skill-level"
-                    className="block text-[13px] font-bold text-[#18181b]"
-                  >
-                    Tingkat Kemahiran *
-                  </label>
-                  <div className="mt-1.5 grid grid-cols-3 gap-2">
-                    {LEVELS.map((lvl) => (
-                      <button
-                        key={lvl}
-                        type="button"
-                        onClick={() => setLevel(lvl)}
-                        className={`min-h-[44px] cursor-pointer rounded-[12px] border text-[13px] font-bold transition-colors ${
-                          level === lvl
-                            ? 'border-[#c82882] bg-[#fdf2f8] text-[#c82882]'
-                            : 'border-[#e4e4e7] bg-white text-[#52525c] hover:text-[#18181b]'
-                        }`}
-                      >
-                        {lvl}
-                      </button>
-                    ))}
-                  </div>
                 </div>
 
                 <div>

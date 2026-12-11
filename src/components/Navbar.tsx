@@ -44,17 +44,6 @@ export function Navbar({ onOpenResume }: NavbarProps) {
           aria-label="Ayska Eveline Ikbar, kembali ke atas"
           className="group relative inline-flex flex-col items-start focus-visible:outline-none"
         >
-          {/* Tilted black cursor icon at top-left corner */}
-          <motion.img
-            src={cursorBlackSvg}
-            alt=""
-            aria-hidden="true"
-            initial={{ x: -3, y: -3, rotate: -18 }}
-            whileHover={{ x: 0, y: 0, rotate: -10 }}
-            transition={{ type: 'spring', stiffness: 360, damping: 20 }}
-            className="pointer-events-none absolute -top-2.5 -left-2.5 z-10 h-[18px] w-[18px]"
-          />
-
           {/* Selection-boxed first name */}
           <span className="relative inline-flex items-center border-[0.9px] border-[#ec4899] bg-white/80 px-1.5 py-[2px] transition-colors group-hover:bg-[#fdf2f8]/80">
             <span className="text-[22px] font-extrabold leading-[18px] tracking-[-1.5px] text-[#18181b]">
@@ -77,10 +66,21 @@ export function Navbar({ onOpenResume }: NavbarProps) {
               aria-hidden="true"
               className="absolute -right-[3.5px] -bottom-[3.5px] h-[6px] w-[6px] border-[0.9px] border-[#ec4899] bg-white"
             />
+
+            {/* Black cursor positioned at the bottom-right corner handle beside 'a' */}
+            <motion.img
+              src={cursorBlackSvg}
+              alt=""
+              aria-hidden="true"
+              initial={{ x: 2, y: 2, rotate: 0 }}
+              whileHover={{ x: 0, y: 0, rotate: -6 }}
+              transition={{ type: 'spring', stiffness: 360, damping: 20 }}
+              className="pointer-events-none absolute -right-3 -bottom-3 z-10 h-[18px] w-[18px]"
+            />
           </span>
 
           {/* Last name underneath */}
-          <span className="pt-1 pl-[2px] text-[22px] font-extrabold leading-[18px] tracking-[-1.5px] text-[#18181b]">
+          <span className="pt-1.5 pl-[2px] text-[22px] font-extrabold leading-[18px] tracking-[-1.5px] text-[#18181b]">
             {AYSKA_PROFILE.lastName}
           </span>
         </a>
